@@ -1,0 +1,1781 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>NOVAFUNDX</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --gold:#C49A2A;--gold-l:#E8C05A;--gold-d:#9A7A10;--gold-bg:#FDF8EC;--gold-dim:rgba(196,154,42,0.1);
+  --bg:#F8F7F4;--bg2:#FFFFFF;--bg3:#F2F0EB;--bg4:#ECEAE4;
+  --txt:#1A1A1A;--txt2:#4A4A4A;--txt3:#8A8A8A;--txt4:#BABABC;
+  --green:#16A34A;--green-bg:#F0FDF4;--green-dim:rgba(22,163,74,0.1);
+  --red:#DC2626;--red-bg:#FEF2F2;--red-dim:rgba(220,38,38,0.1);
+  --blue:#2563EB;--purple:#7C3AED;--orange:#D97706;
+  --border:#E8E4D8;--border2:#D4C88A;--border3:rgba(0,0,0,0.06);
+  --r:16px;--r2:12px;--r3:8px;
+  --shadow:0 2px 12px rgba(0,0,0,0.08);
+  --shadow-gold:0 4px 20px rgba(196,154,42,0.2);
+}
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--txt);min-height:100vh;overflow-x:hidden;font-size:14px;line-height:1.5}
+::-webkit-scrollbar{width:3px;height:3px}
+::-webkit-scrollbar-track{background:transparent}
+::-webkit-scrollbar-thumb{background:var(--border);border-radius:4px}
+.screen{display:none;min-height:100vh;flex-direction:column}
+.screen.on{display:flex}
+.scroll{flex:1;overflow-y:auto;padding-bottom:88px}
+.page-loader{display:flex;align-items:center;justify-content:center;min-height:100vh;flex-direction:column;gap:14px;background:var(--bg2)}
+.spinner{display:inline-block;width:20px;height:20px;border:2px solid var(--gold-dim);border-top-color:var(--gold);border-radius:50%;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+.toast{position:fixed;bottom:100px;left:50%;transform:translateX(-50%) translateY(10px);background:var(--txt);border-radius:12px;padding:11px 20px;font-size:13px;font-weight:500;color:#fff;z-index:9999;display:none;white-space:nowrap;box-shadow:0 4px 20px rgba(0,0,0,0.2)}
+.toast.on{display:block;animation:fadeIn .3s ease}
+.auth-screen{min-height:100vh;background:var(--bg2);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:24px;position:relative;overflow:hidden}
+.auth-screen::before{content:'';position:absolute;top:-100px;right:-80px;width:300px;height:300px;background:radial-gradient(circle,rgba(196,154,42,0.08) 0%,transparent 70%);border-radius:50%}
+.auth-screen::after{content:'';position:absolute;bottom:-80px;left:-60px;width:200px;height:200px;background:radial-gradient(circle,rgba(196,154,42,0.05) 0%,transparent 70%);border-radius:50%}
+.auth-logo{text-align:center;margin-bottom:32px;position:relative;z-index:1}
+.logo-mark{width:72px;height:72px;background:linear-gradient(135deg,var(--gold-d),var(--gold-l));border-radius:22px;display:flex;align-items:center;justify-content:center;margin:0 auto 14px;font-size:32px;box-shadow:var(--shadow-gold)}
+.logo-name{font-family:'Space Grotesk',sans-serif;font-size:28px;font-weight:700;letter-spacing:3px;color:var(--gold)}
+.logo-tag{font-size:11px;color:var(--txt3);letter-spacing:1.5px;margin-top:5px;text-transform:uppercase;font-family:'JetBrains Mono',monospace}
+.auth-card{width:100%;max-width:380px;background:var(--bg2);border:1px solid var(--border);border-radius:24px;padding:28px 22px;box-shadow:var(--shadow);position:relative;z-index:1}
+.auth-tabs{display:flex;background:var(--bg3);border-radius:10px;padding:3px;gap:3px;margin-bottom:24px}
+.auth-tab{flex:1;padding:10px;border:none;border-radius:8px;background:transparent;color:var(--txt3);font-family:'Inter',sans-serif;font-size:13px;font-weight:500;cursor:pointer;transition:all .2s}
+.auth-tab.on{background:var(--bg2);color:var(--txt);font-weight:600;box-shadow:0 1px 4px rgba(0,0,0,0.1)}
+.fg{margin-bottom:14px}
+.fg label{display:block;font-size:11px;font-weight:600;color:var(--txt3);letter-spacing:.7px;text-transform:uppercase;margin-bottom:7px}
+.fg input,.fg select,.fg textarea{width:100%;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r3);padding:13px 14px;color:var(--txt);font-family:'Inter',sans-serif;font-size:14px;outline:none;transition:all .2s;-webkit-appearance:none;appearance:none}
+.fg input:focus,.fg select:focus{border-color:var(--gold);background:var(--bg2);box-shadow:0 0 0 3px rgba(196,154,42,0.08)}
+.fg input::placeholder{color:var(--txt4)}
+.fg select{cursor:pointer;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%238A8A8A' stroke-width='2'%3E%3Cpath d='m6 9 6 6 6-6'/%3E%3C/svg%3E");background-repeat:no-repeat;background-position:right 14px center;background-color:var(--bg3)}
+.btn{padding:13px 20px;border-radius:var(--r2);border:none;font-family:'Inter',sans-serif;font-size:14px;font-weight:600;cursor:pointer;transition:all .2s;letter-spacing:.2px;width:100%;position:relative}
+.btn-gold{background:linear-gradient(135deg,var(--gold-d) 0%,var(--gold) 60%,var(--gold-l) 100%);color:#fff;box-shadow:0 4px 16px rgba(196,154,42,0.3)}
+.btn-gold:active{transform:scale(0.98)}
+.btn-outline{background:transparent;color:var(--gold);border:1.5px solid var(--gold)}
+.btn-ghost{background:var(--bg3);color:var(--txt2);border:1px solid var(--border)}
+.btn-ghost:hover{border-color:var(--border2)}
+.btn-danger{background:var(--red-dim);color:var(--red);border:1px solid rgba(220,38,38,0.2)}
+.btn-sm{padding:9px 16px;font-size:12px;width:auto;border-radius:var(--r3)}
+.btn-xs{padding:6px 12px;font-size:11px;width:auto;border-radius:6px}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.alert{padding:11px 14px;border-radius:var(--r3);font-size:13px;display:none;margin-top:10px}
+.alert.on{display:block}
+.alert-err{background:var(--red-bg);border:1px solid rgba(220,38,38,0.15);color:var(--red)}
+.alert-ok{background:var(--green-bg);border:1px solid rgba(22,163,74,0.15);color:var(--green)}
+.lbtn{background:none;border:none;color:var(--gold);font-family:'Inter',sans-serif;font-size:12px;cursor:pointer;text-decoration:underline;padding:0}
+.topbar{display:flex;align-items:center;justify-content:space-between;padding:16px 18px 0;position:sticky;top:0;background:var(--bg);z-index:50}
+.topbar-logo{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:700;color:var(--gold);letter-spacing:2px}
+.topbar-actions{display:flex;gap:8px}
+.ico-btn{width:38px;height:38px;border-radius:50%;background:var(--bg2);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:17px;transition:all .2s;position:relative}
+.ico-btn:hover{border-color:var(--border2)}
+.notif-dot{position:absolute;top:2px;right:2px;width:8px;height:8px;background:var(--red);border-radius:50%;border:2px solid var(--bg)}
+.ticker{margin:12px 18px 0;padding:10px 14px;background:var(--gold-bg);border:1px solid rgba(196,154,42,0.2);border-radius:var(--r3);overflow:hidden;white-space:nowrap}
+.ticker-inner{display:inline-block;animation:ticker 25s linear infinite;font-size:12px;color:var(--gold-d);font-weight:500}
+@keyframes ticker{0%{transform:translateX(100vw)}100%{transform:translateX(-100%)}}
+.bal-card{margin:12px 18px 0;background:linear-gradient(135deg,#1A1507 0%,#2D2410 50%,#1A1507 100%);border-radius:20px;padding:22px 20px;position:relative;overflow:hidden}
+.bal-card::before{content:'';position:absolute;top:-50px;right:-30px;width:180px;height:180px;background:radial-gradient(circle,rgba(228,192,90,0.15) 0%,transparent 70%);border-radius:50%}
+.bal-lbl{font-size:11px;font-weight:600;color:rgba(228,192,90,0.6);letter-spacing:.8px;text-transform:uppercase}
+.bal-amount{font-family:'JetBrains Mono',monospace;font-size:36px;font-weight:600;color:#F0D878;letter-spacing:-1px;line-height:1.1;margin-top:4px}
+.bal-currency{font-size:20px;color:var(--gold-l)}
+.bal-footer{display:flex;justify-content:space-between;align-items:center;margin-top:16px;position:relative;z-index:1}
+.bal-sub{font-size:12px;color:rgba(228,192,90,0.5)}
+.bal-sub span{color:var(--gold-l);font-weight:600}
+.badge{padding:4px 10px;border-radius:20px;font-size:11px;font-weight:600;display:inline-flex;align-items:center;gap:4px}
+.badge-active{background:rgba(22,163,74,0.12);color:var(--green);border:1px solid rgba(22,163,74,0.2)}
+.badge-pending{background:rgba(217,119,6,0.1);color:var(--orange);border:1px solid rgba(217,119,6,0.2)}
+.badge-approved{background:rgba(22,163,74,0.1);color:var(--green);border:1px solid rgba(22,163,74,0.2)}
+.badge-rejected{background:var(--red-dim);color:var(--red);border:1px solid rgba(220,38,38,0.2)}
+.badge-completed{background:rgba(37,99,235,0.1);color:var(--blue);border:1px solid rgba(37,99,235,0.2)}
+.badge-processing{background:rgba(217,119,6,0.1);color:var(--orange);border:1px solid rgba(217,119,6,0.2)}
+.badge-blocked{background:var(--red-dim);color:var(--red);border:1px solid rgba(220,38,38,0.3)}
+.profit-row{margin:10px 18px 0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.profit-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px}
+.profit-card.green{border-color:rgba(22,163,74,0.2);background:var(--green-bg)}
+.profit-lbl{font-size:10px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:4px}
+.profit-val{font-family:'JetBrains Mono',monospace;font-size:20px;font-weight:600}
+.profit-val.green{color:var(--green)}
+.profit-val.gold{color:var(--gold)}
+.stats-grid{margin:10px 18px 0;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.stat-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:13px 14px}
+.stat-lbl{font-size:10px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:5px}
+.stat-val{font-family:'JetBrains Mono',monospace;font-size:17px;font-weight:600}
+.level-badge{display:inline-flex;align-items:center;gap:5px;padding:5px 12px;border-radius:20px;font-size:12px;font-weight:600}
+.level-1{background:rgba(196,154,42,0.1);color:var(--gold-d);border:1px solid rgba(196,154,42,0.2)}
+.level-2{background:rgba(37,99,235,0.1);color:var(--blue);border:1px solid rgba(37,99,235,0.2)}
+.level-3{background:rgba(124,58,237,0.1);color:var(--purple);border:1px solid rgba(124,58,237,0.2)}
+.level-4{background:rgba(220,38,38,0.1);color:var(--red);border:1px solid rgba(220,38,38,0.2)}
+.level-5{background:linear-gradient(135deg,rgba(196,154,42,0.15),rgba(124,58,237,0.15));color:var(--gold-d);border:1px solid rgba(196,154,42,0.3)}
+.act-grid{margin:14px 18px 0;display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.act-card{background:var(--bg2);border:1px solid var(--border);border-radius:var(--r2);padding:14px 8px 12px;text-align:center;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif;color:var(--txt3);font-size:11px;font-weight:600;letter-spacing:.3px}
+.act-card:active{transform:scale(0.96)}
+.act-card.gold-card{background:linear-gradient(135deg,var(--gold-d),var(--gold));color:#fff;border:none;box-shadow:0 4px 12px rgba(196,154,42,0.25)}
+.act-icon{font-size:22px;display:block;margin-bottom:6px}
+.sec-hdr{padding:16px 18px 0;display:flex;align-items:center;justify-content:space-between}
+.sec-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600}
+.sec-link{font-size:12px;color:var(--gold);cursor:pointer}
+.daily-invest-card{margin:12px 18px 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden}
+.daily-invest-header{background:linear-gradient(135deg,#1A1507,#2D2410);padding:16px 18px;display:flex;justify-content:space-between;align-items:center}
+.daily-invest-title{font-family:'Space Grotesk',sans-serif;font-size:15px;font-weight:600;color:var(--gold-l)}
+.daily-invest-body{padding:16px 18px}
+.daily-invest-time{display:flex;align-items:center;gap:6px;font-size:12px;color:var(--txt3);margin-bottom:12px}
+.time-badge{background:var(--gold-bg);color:var(--gold-d);padding:3px 10px;border-radius:20px;font-size:11px;font-weight:600;border:1px solid rgba(196,154,42,0.2)}
+.daily-plans-grid{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:14px}
+.daily-plan-opt{background:var(--bg3);border:1.5px solid var(--border);border-radius:var(--r3);padding:12px;text-align:center;cursor:pointer;transition:all .2s}
+.daily-plan-opt.selected{border-color:var(--gold);background:var(--gold-bg)}
+.daily-plan-amt{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;color:var(--txt)}
+.daily-plan-profit{font-size:11px;color:var(--green);font-weight:600;margin-top:3px}
+.daily-plan-return{font-size:11px;color:var(--txt3);margin-top:2px}
+.txn-list{padding:0}
+.txn-item{display:flex;align-items:center;gap:12px;padding:13px 0;border-bottom:1px solid var(--border3)}
+.txn-item:last-child{border-bottom:none}
+.txn-icon{width:42px;height:42px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:18px;flex-shrink:0}
+.txn-body{flex:1;min-width:0}
+.txn-type{font-size:13px;font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.txn-meta{font-size:11px;color:var(--txt3);margin-top:2px;display:flex;align-items:center;gap:6px}
+.txn-amt{font-family:'JetBrains Mono',monospace;font-size:14px;font-weight:600;text-align:right;white-space:nowrap}
+.bnav{position:fixed;bottom:0;left:0;right:0;background:rgba(255,255,255,0.97);border-top:1px solid var(--border);display:flex;padding:4px 0 max(8px,env(safe-area-inset-bottom));z-index:200;backdrop-filter:blur(20px)}
+.nav-item{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 3px;cursor:pointer;transition:color .2s;color:var(--txt3);font-size:10px;font-weight:600;gap:3px;border:none;background:none;font-family:'Inter',sans-serif;letter-spacing:.3px}
+.nav-item .ni{font-size:21px;transition:transform .2s}
+.nav-item.on{color:var(--gold)}
+.nav-item.on .ni{transform:scale(1.1)}
+.ph{padding:16px 18px 14px;display:flex;align-items:center;gap:12px;border-bottom:1px solid var(--border);background:var(--bg2);position:sticky;top:0;z-index:50}
+.back-btn{width:36px;height:36px;border-radius:50%;background:var(--bg3);border:1px solid var(--border);display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:16px;flex-shrink:0;transition:all .2s}
+.back-btn:hover{border-color:var(--border2)}
+.ph h1{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600}
+.cc{margin:14px 18px 0;padding:18px;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);box-shadow:var(--shadow)}
+.cc-title{font-size:14px;font-weight:600;margin-bottom:14px;padding-bottom:12px;border-bottom:1px solid var(--border3)}
+.pills{display:flex;gap:6px;padding:12px 18px 0;overflow-x:auto;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{padding:7px 16px;border-radius:20px;border:1px solid var(--border);background:var(--bg2);color:var(--txt3);font-size:12px;font-weight:500;cursor:pointer;white-space:nowrap;transition:all .2s;flex-shrink:0}
+.pill.on{background:var(--gold);color:#fff;border-color:var(--gold);font-weight:600}
+.info-card{margin:14px 18px 0;background:var(--bg2);border:1px solid var(--border);border-radius:var(--r);overflow:hidden;box-shadow:var(--shadow)}
+.ir{display:flex;align-items:center;padding:13px 16px;border-bottom:1px solid var(--border3)}
+.ir:last-child{border-bottom:none}
+.ir-label{font-size:12px;color:var(--txt3);width:120px;flex-shrink:0;font-weight:500}
+.ir-val{font-size:13px;font-weight:500;flex:1}
+.ref-code-box{background:var(--gold-bg);border:1px solid rgba(196,154,42,0.25);border-radius:var(--r3);padding:14px 16px;font-family:'JetBrains Mono',monospace;font-size:12px;color:var(--gold-d);word-break:break-all;letter-spacing:.3px;margin-bottom:12px}
+.ref-levels{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:14px}
+.ref-level{background:var(--bg3);border-radius:var(--r3);padding:10px 6px;text-align:center;border:1px solid var(--border)}
+.ref-level-num{font-size:9px;color:var(--txt3);font-weight:600;text-transform:uppercase;letter-spacing:.5px;margin-bottom:4px}
+.ref-level-pct{font-size:16px;font-weight:700;color:var(--gold)}
+.prof-hero{display:flex;flex-direction:column;align-items:center;padding:28px 18px 0;background:var(--bg2)}
+.prof-avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(135deg,var(--gold-d),var(--gold-l));display:flex;align-items:center;justify-content:center;font-size:32px;margin-bottom:12px;box-shadow:var(--shadow-gold)}
+.prof-name{font-family:'Space Grotesk',sans-serif;font-size:22px;font-weight:700}
+.prof-id{font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--txt3);margin-top:4px}
+.pay-method{display:flex;align-items:center;justify-content:space-between;padding:14px;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);margin-bottom:10px;cursor:pointer;transition:all .2s}
+.pay-method:hover{border-color:var(--border2);background:var(--gold-bg)}
+.pm-left{display:flex;align-items:center;gap:12px}
+.pm-icon{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:var(--bg2);border:1px solid var(--border)}
+.pm-name{font-size:14px;font-weight:600}
+.pm-type{font-size:11px;color:var(--txt3);margin-top:2px}
+.dep-info-box{background:var(--gold-bg);border:1px solid rgba(196,154,42,0.25);border-radius:var(--r2);padding:16px;margin-bottom:16px;text-align:center}
+.dep-info-val{font-family:'JetBrains Mono',monospace;font-size:16px;font-weight:600;color:var(--gold-d);word-break:break-all}
+.dep-qr{width:120px;height:120px;border-radius:var(--r3);margin:10px auto 0;display:block;border:2px solid var(--border)}
+.dep-copy-btn{margin-top:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(196,154,42,0.15);color:var(--gold-d);border:1px solid rgba(196,154,42,0.2);padding:7px 16px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;transition:all .2s;font-family:'Inter',sans-serif}
+.amt-shortcuts{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.amt-chip{padding:6px 14px;border-radius:20px;border:1px solid var(--border);background:var(--bg3);color:var(--txt2);font-size:12px;font-weight:600;cursor:pointer;transition:all .2s}
+.amt-chip:hover{border-color:var(--gold);color:var(--gold);background:var(--gold-bg)}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,0.5);z-index:1000;align-items:flex-end;justify-content:center;backdrop-filter:blur(4px)}
+.modal-bg.on{display:flex;animation:fadeIn .2s ease}
+.modal{background:var(--bg2);border:1px solid var(--border);border-radius:24px 24px 0 0;padding:28px 22px 40px;width:100%;max-width:500px;max-height:90vh;overflow-y:auto;animation:slideUp .3s ease}
+@keyframes slideUp{from{transform:translateY(60px);opacity:0}to{transform:translateY(0);opacity:1}}
+.modal-handle{width:40px;height:4px;background:var(--bg4);border-radius:2px;margin:0 auto 20px}
+.modal h3{font-family:'Space Grotesk',sans-serif;font-size:18px;font-weight:600;margin-bottom:18px;color:var(--gold-d)}
+.modal-close{float:right;background:none;border:none;color:var(--txt3);font-size:22px;cursor:pointer;margin-top:-2px;line-height:1}
+.roi-display{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);padding:16px;margin-bottom:16px}
+.roi-row{display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border3)}
+.roi-row:last-child{border-bottom:none}
+.roi-key{font-size:12px;color:var(--txt3);font-weight:500}
+.roi-val{font-size:13px;font-weight:600}
+.chat-box{background:var(--bg3);border:1px solid var(--border);border-radius:var(--r2);height:320px;overflow-y:auto;padding:14px;margin-bottom:12px}
+.chat-msg{margin-bottom:14px}
+.chat-msg .who{font-size:11px;color:var(--txt3);margin-bottom:5px;font-weight:500}
+.chat-msg .text{font-size:13px;padding:10px 14px;border-radius:12px;display:inline-block;max-width:85%;line-height:1.5}
+.chat-msg.user .text{background:var(--gold-bg);color:var(--txt);border:1px solid rgba(196,154,42,0.2)}
+.chat-msg.admin .text,.chat-msg.ai .text{background:var(--bg2);color:var(--txt);border:1px solid var(--border)}
+.notif-item{padding:14px;background:var(--bg2);border-radius:var(--r2);margin-bottom:10px;border:1px solid var(--border);border-left:3px solid var(--border)}
+.notif-item.unread{border-left-color:var(--green)}
+.social-row{margin:12px 18px 0;display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.social-btn{padding:14px 8px;border-radius:var(--r2);border:1px solid var(--border);background:var(--bg2);display:flex;flex-direction:column;align-items:center;gap:6px;cursor:pointer;transition:all .2s;font-size:11px;font-weight:600;color:var(--txt2);text-decoration:none}
+.social-btn:hover{border-color:var(--border2);transform:translateY(-2px)}
+.social-btn .si{font-size:24px}
+.sw{position:relative;width:44px;height:24px;cursor:pointer}
+.sw input{opacity:0;width:0;height:0;position:absolute}
+.sw-track{position:absolute;inset:0;background:var(--bg4);border-radius:24px;transition:.2s;border:1px solid var(--border)}
+.sw-track:before{content:'';position:absolute;height:18px;width:18px;left:2px;bottom:2px;background:var(--txt3);border-radius:50%;transition:.2s}
+.sw input:checked + .sw-track{background:var(--green);border-color:var(--green)}
+.sw input:checked + .sw-track:before{transform:translateX(20px);background:#fff}
+.empty-state{text-align:center;padding:36px 20px}
+.empty-icon{font-size:36px;margin-bottom:10px;opacity:.4}
+.empty-text{font-size:13px;color:var(--txt3)}
+.rate-limit-msg{background:var(--red-bg);border:1px solid rgba(220,38,38,0.2);border-radius:var(--r3);padding:10px 14px;font-size:12px;color:var(--red);margin-top:8px;display:none}
+.pin-reveal-box{background:var(--gold-bg);border:1px solid rgba(196,154,42,0.3);border-radius:var(--r2);padding:18px;text-align:center;margin-bottom:6px}
+.pin-reveal-val{font-family:'JetBrains Mono',monospace;font-size:32px;font-weight:700;letter-spacing:8px;color:var(--gold-d);margin:8px 0}
+.verify-banner{background:var(--gold-bg);border:1px solid rgba(196,154,42,0.25);border-radius:var(--r2);padding:12px 14px;font-size:12px;color:var(--gold-d);margin:12px 18px 0;display:flex;align-items:center;justify-content:space-between;gap:10px}
+</style>
+</head>
+<body>
+<div class="toast" id="toast"></div>
+
+<!-- LOADER -->
+<div id="page-loader" class="page-loader">
+  <div style="width:60px;height:60px;background:linear-gradient(135deg,var(--gold-d),var(--gold-l));border-radius:18px;display:flex;align-items:center;justify-content:center;font-size:28px;box-shadow:var(--shadow-gold)">💎</div>
+  <div style="font-family:'Space Grotesk',sans-serif;font-size:20px;font-weight:700;color:var(--gold);letter-spacing:2px">NOVAFUNDX</div>
+  <div class="spinner" style="margin-top:8px"></div>
+</div>
+
+<!-- LOGIN / REGISTER -->
+<div class="screen" id="s-login">
+<div class="auth-screen">
+  <div class="auth-logo">
+    <div class="logo-mark">💎</div>
+    <div class="logo-name">NOVAFUNDX</div>
+    <div class="logo-tag">Smart Investment Platform</div>
+  </div>
+  <div class="auth-card">
+    <div class="auth-tabs" id="auth-tabs">
+      <button class="auth-tab on" onclick="authMode('login')">Sign In</button>
+      <button class="auth-tab" onclick="authMode('register')">Register</button>
+    </div>
+
+    <!-- LOGIN FORM -->
+    <div id="form-login">
+      <div class="fg"><label>Email</label><input type="email" id="li-email" placeholder="you@example.com" autocomplete="username"></div>
+      <div class="fg"><label>Password</label><input type="password" id="li-pass" placeholder="Your password" autocomplete="current-password" onkeydown="if(event.key==='Enter')doLogin()"></div>
+      <button class="btn btn-gold" onclick="doLogin()" id="login-btn">Sign In →</button>
+      <div style="text-align:center;margin-top:12px">
+        <button class="lbtn" onclick="showForgotForm()">Forgot Password?</button>
+      </div>
+      <div class="alert alert-err" id="login-err"></div>
+      <div class="rate-limit-msg" id="login-rate-limit">Too many attempts. Please wait before trying again.</div>
+    </div>
+
+    <!-- REGISTER FORM -->
+    <div id="form-reg" style="display:none">
+      <div class="fg"><label>Full Name</label><input type="text" id="r-name" placeholder="Your full name"></div>
+      <div class="fg"><label>Email</label><input type="email" id="r-email" placeholder="you@example.com" autocomplete="username"></div>
+      <div class="fg"><label>Password</label><input type="password" id="r-pass" placeholder="Min 6 characters" autocomplete="new-password"></div>
+      <div class="fg"><label>Referral Code (optional)</label><input type="text" id="r-ref" placeholder="REF-XXXXXX"></div>
+      <button class="btn btn-gold" id="reg-btn" onclick="doRegister()">Create Account →</button>
+      <div class="alert alert-err" id="reg-err"></div>
+      <div class="alert alert-ok" id="reg-ok"></div>
+    </div>
+
+    <!-- PIN REVEAL (shown once right after registration) -->
+    <div id="form-pin-reveal" style="display:none">
+      <div style="text-align:center;margin-bottom:8px">
+        <div style="font-size:32px;margin-bottom:8px">🔑</div>
+        <div style="font-size:15px;font-weight:600;color:var(--txt)">Account Created!</div>
+        <div style="font-size:13px;color:var(--txt3);margin-top:4px;line-height:1.6">A verification link has been sent to your email. Please also save your transaction PIN below — you'll need it for withdrawals &amp; transfers.</div>
+      </div>
+      <div class="pin-reveal-box">
+        <div style="font-size:11px;font-weight:600;color:var(--gold-d);text-transform:uppercase;letter-spacing:.7px">Your Transaction PIN</div>
+        <div class="pin-reveal-val" id="pin-reveal-val">----</div>
+        <div style="font-size:11px;color:var(--gold-d)">Save this somewhere safe. You can change it later from Profile.</div>
+      </div>
+      <button class="btn btn-gold" onclick="finishPinReveal()">Continue to Dashboard →</button>
+    </div>
+
+    <!-- FORGOT PASSWORD -->
+    <div id="form-forgot" style="display:none">
+      <div style="text-align:center;margin-bottom:16px">
+        <div style="font-size:13px;color:var(--txt3);line-height:1.6">Enter your email — we'll send you a password reset link.</div>
+      </div>
+      <div class="fg"><label>Email</label><input type="email" id="fp-email" placeholder="you@example.com"></div>
+      <button class="btn btn-gold" id="fp-btn" onclick="sendPasswordReset()">Send Reset Link →</button>
+      <div style="text-align:center;margin-top:10px">
+        <button class="lbtn" onclick="authMode('login')">← Back to Login</button>
+      </div>
+      <div class="alert alert-err" id="fp-err"></div>
+      <div class="alert alert-ok" id="fp-ok"></div>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- DASHBOARD -->
+<div class="screen" id="s-dash">
+<div class="scroll">
+  <div class="topbar">
+    <div>
+      <div class="topbar-logo">NOVAFUNDX</div>
+      <div id="d-level-badge" style="margin-top:3px"></div>
+    </div>
+    <div class="topbar-actions">
+      <div class="ico-btn" onclick="nav('s-notif')">🔔<span class="notif-dot" id="notif-dot" style="display:none"></span></div>
+      <div class="ico-btn" onclick="nav('s-profile')">👤</div>
+    </div>
+  </div>
+  <div class="verify-banner" id="verify-banner" style="display:none">
+    <span>📧 Please verify your email to unlock deposits &amp; withdrawals.</span>
+    <button class="btn btn-xs btn-gold" style="flex-shrink:0" onclick="resendVerification()">Resend</button>
+  </div>
+  <div class="ticker"><span class="ticker-inner" id="ticker-text">Welcome to NOVAFUNDX</span></div>
+  <div class="bal-card">
+    <div class="bal-lbl">Total Balance</div>
+    <div style="display:flex;align-items:baseline;gap:2px;margin-top:4px;position:relative;z-index:1">
+      <span class="bal-currency" id="d-sym">৳</span>
+      <span class="bal-amount" id="d-balance">0.00</span>
+    </div>
+    <div class="bal-footer">
+      <div class="bal-sub">Today Profit: <span id="d-today-profit">0.00</span></div>
+      <span class="badge" id="d-status-badge">Active</span>
+    </div>
+  </div>
+  <div class="profit-row">
+    <div class="profit-card green">
+      <div class="profit-lbl">Total Earned</div>
+      <div class="profit-val green" id="d-total-earn">0.00</div>
+    </div>
+    <div class="profit-card">
+      <div class="profit-lbl">Total Deposit</div>
+      <div class="profit-val gold" id="d-dep">0.00</div>
+    </div>
+  </div>
+  <div class="stats-grid">
+    <div class="stat-card"><div class="stat-lbl">Withdraw</div><div class="stat-val" style="color:var(--red)" id="d-wit">0</div></div>
+    <div class="stat-card"><div class="stat-lbl">Ref Earn</div><div class="stat-val" style="color:var(--gold)" id="d-ref-earn">0</div></div>
+    <div class="stat-card"><div class="stat-lbl">Team Size</div><div class="stat-val" id="d-team">0</div></div>
+    <div class="stat-card"><div class="stat-lbl">My Refers</div><div class="stat-val" style="color:var(--blue)" id="d-refers">0</div></div>
+  </div>
+  <div class="act-grid">
+    <div class="act-card gold-card" onclick="nav('s-deposit')"><span class="act-icon">💳</span>Deposit</div>
+    <div class="act-card" onclick="nav('s-withdraw')"><span class="act-icon">💸</span>Withdraw</div>
+    <div class="act-card" onclick="nav('s-invest')"><span class="act-icon">📈</span>Invest</div>
+    <div class="act-card" onclick="nav('s-transfer')"><span class="act-icon">🔄</span>Transfer</div>
+    <div class="act-card" onclick="nav('s-referral')"><span class="act-icon">🤝</span>Referral</div>
+    <div class="act-card" onclick="nav('s-history')"><span class="act-icon">📋</span>History</div>
+  </div>
+  <div class="sec-hdr"><div class="sec-title">Today's Investment</div></div>
+  <div class="daily-invest-card" id="daily-card">
+    <div class="daily-invest-header">
+      <div class="daily-invest-title">⚡ Daily Flash Invest</div>
+      <span class="time-badge" id="daily-status-badge">Loading...</span>
+    </div>
+    <div class="daily-invest-body" id="daily-body">
+      <div class="empty-state"><div class="spinner"></div></div>
+    </div>
+  </div>
+  <div class="sec-hdr"><div class="sec-title">Recent Transactions</div></div>
+  <div class="cc"><div class="txn-list" id="d-recent-txns"></div></div>
+  <div class="social-row">
+    <a class="social-btn" href="#" onclick="openSocial(event,'telegram')"><span class="si">✈️</span>Telegram</a>
+    <a class="social-btn" href="#" onclick="openSocial(event,'whatsapp')"><span class="si">💬</span>WhatsApp</a>
+    <a class="social-btn" href="#" onclick="openSocial(event,'facebook')"><span class="si">📘</span>Facebook</a>
+  </div>
+  <div style="height:16px"></div>
+</div>
+<nav class="bnav">
+  <button class="nav-item on" id="nt-home" onclick="dashTab('home')"><span class="ni">🏠</span>Home</button>
+  <button class="nav-item" id="nt-inv" onclick="dashTab('invest')"><span class="ni">📊</span>Invest</button>
+  <button class="nav-item" id="nt-dep" onclick="nav('s-deposit')"><span class="ni">💰</span>Deposit</button>
+  <button class="nav-item" id="nt-ref" onclick="nav('s-referral')"><span class="ni">🤝</span>Referral</button>
+  <button class="nav-item" id="nt-me" onclick="nav('s-profile')"><span class="ni">👤</span>Profile</button>
+</nav>
+</div>
+
+<!-- INVEST -->
+<div class="screen" id="s-invest">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Daily Investment</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc" id="invest-daily-wrap"><div class="empty-state"><div class="spinner"></div></div></div>
+  <div class="cc" style="margin-top:0"><div class="cc-title">My Investment History</div><div class="txn-list" id="my-inv-history"></div></div>
+</div>
+</div>
+
+<!-- DEPOSIT -->
+<div class="screen" id="s-deposit">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Deposit</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc" id="dep-methods-wrap">
+    <div class="cc-title">Select Payment Method</div>
+    <div id="dep-method-list"></div>
+  </div>
+  <div class="cc" id="dep-form-wrap" style="display:none">
+    <div class="cc-title" id="dep-form-title">Deposit</div>
+    <div class="dep-info-box">
+      <div style="font-size:11px;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:6px;font-weight:600" id="dep-info-label">Send to</div>
+      <div class="dep-info-val" id="dep-addr">—</div>
+      <img id="dep-qr-img" class="dep-qr" src="" alt="QR" style="display:none">
+      <div id="dep-extra-info" style="font-size:12px;color:var(--txt2);margin-top:8px"></div>
+      <button class="dep-copy-btn" onclick="copyDepAddr()">📋 Copy</button>
+    </div>
+    <div style="margin-bottom:12px">
+      <div style="font-size:11px;font-weight:600;color:var(--txt3);text-transform:uppercase;letter-spacing:.7px;margin-bottom:8px">Quick Amount</div>
+      <div class="amt-shortcuts" id="dep-shortcuts"></div>
+    </div>
+    <div class="fg"><label>Amount</label><input type="number" id="dep-amount" placeholder="Enter amount"></div>
+    <div class="fg"><label>Transaction ID / Hash</label><input type="text" id="dep-txn-id" placeholder="Paste TXN ID or Hash"></div>
+    <div class="fg"><label>Screenshot URL (optional)</label><input type="text" id="dep-screenshot" placeholder="Image URL (optional)"></div>
+    <button class="btn btn-gold" onclick="submitDeposit()">Submit Deposit Request</button>
+    <button class="btn btn-ghost" style="margin-top:10px" onclick="document.getElementById('dep-methods-wrap').style.display='';document.getElementById('dep-form-wrap').style.display='none'">← Change Method</button>
+    <div class="alert alert-err" id="dep-err"></div>
+    <div class="alert alert-ok" id="dep-ok"></div>
+  </div>
+  <div class="cc" style="margin-top:0"><div class="cc-title">Deposit History</div><div class="txn-list" id="dep-history"></div></div>
+</div>
+</div>
+
+<!-- WITHDRAW -->
+<div class="screen" id="s-withdraw">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Withdraw</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc">
+    <div style="display:flex;justify-content:space-between;align-items:center;background:var(--bg3);border-radius:var(--r2);padding:14px;margin-bottom:16px">
+      <div><div style="font-size:11px;color:var(--txt3);font-weight:600;text-transform:uppercase;letter-spacing:.5px">Available</div><div style="font-family:'JetBrains Mono',monospace;font-size:26px;font-weight:600;color:var(--green)" id="wit-balance">0.00</div></div>
+      <div style="text-align:right"><div style="font-size:11px;color:var(--txt3)">Min / Max</div><div style="font-size:13px;font-weight:600;color:var(--txt2)"><span id="wit-min">200</span> / <span id="wit-max">50000</span></div></div>
+    </div>
+    <div class="fg"><label>Payout Method</label>
+      <select id="wit-method" onchange="witMethodChange()"><option value="">-- Select Method --</option></select>
+    </div>
+    <div id="wit-crypto-fields" style="display:none">
+      <div class="fg"><label>Network</label>
+        <select id="wit-network">
+          <option value="TRC20">USDT — TRC20</option>
+          <option value="BEP20">USDT — BEP20</option>
+          <option value="ERC20">USDT — ERC20</option>
+          <option value="BTC">Bitcoin (BTC)</option>
+        </select>
+      </div>
+      <div class="fg"><label>Wallet Address</label><input type="text" id="wit-wallet" placeholder="Enter wallet address"></div>
+    </div>
+    <div id="wit-fiat-fields">
+      <div class="fg"><label>Account / UPI ID</label><input type="text" id="wit-account" placeholder="Phone / UPI / Account no."></div>
+    </div>
+    <div class="fg"><label>Amount</label><input type="number" id="wit-amount" placeholder="Enter amount" oninput="calcWitFee()"></div>
+    <div id="wit-fee-info" style="display:none;font-size:12px;color:var(--txt3);margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:var(--r3)">Fee: <span id="wit-fee-val" style="color:var(--orange)">0</span> → You receive: <span id="wit-net-val" style="color:var(--green)">0</span></div>
+    <div class="fg"><label>Transaction PIN</label><input type="password" id="wit-pin" placeholder="4-digit PIN" maxlength="4"></div>
+    <button class="btn btn-gold" onclick="submitWithdraw()">Submit Withdrawal</button>
+    <div class="alert alert-err" id="wit-err"></div>
+    <div class="alert alert-ok" id="wit-ok"></div>
+  </div>
+  <div class="cc" style="margin-top:0"><div class="cc-title">Withdrawal History</div><div class="txn-list" id="wit-history"></div></div>
+</div>
+</div>
+
+<!-- TRANSFER -->
+<div class="screen" id="s-transfer">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Fund Transfer</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc">
+    <div class="fg"><label>Recipient Email</label><input type="email" id="tr-to" placeholder="Receiver's email address"></div>
+    <div class="fg"><label>Amount</label><input type="number" id="tr-amount" placeholder="Amount to send" oninput="calcTrFee()"></div>
+    <div id="tr-fee-info" style="display:none;font-size:12px;color:var(--txt3);margin-bottom:12px;padding:10px;background:var(--bg3);border-radius:var(--r3)">Fee: <span id="tr-fee-val" style="color:var(--orange)">0</span> → Receiver gets: <span id="tr-net-val" style="color:var(--green)">0</span></div>
+    <div class="fg"><label>Note (optional)</label><input type="text" id="tr-note" placeholder="Reason for transfer"></div>
+    <div class="fg"><label>Transaction PIN</label><input type="password" id="tr-pin" placeholder="4-digit PIN" maxlength="4"></div>
+    <button class="btn btn-gold" onclick="submitTransfer()">Transfer Funds</button>
+    <div class="alert alert-err" id="tr-err"></div>
+    <div class="alert alert-ok" id="tr-ok"></div>
+  </div>
+  <div class="cc" style="margin-top:0"><div class="cc-title">Transfer History</div><div class="txn-list" id="tr-history"></div></div>
+</div>
+</div>
+
+<!-- HISTORY -->
+<div class="screen" id="s-history">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Transaction History</h1></div>
+<div class="pills" id="hist-pills">
+  <button class="pill on" onclick="filterHist('all',this)">All</button>
+  <button class="pill" onclick="filterHist('deposit',this)">Deposit</button>
+  <button class="pill" onclick="filterHist('withdraw',this)">Withdraw</button>
+  <button class="pill" onclick="filterHist('invest',this)">Invest</button>
+  <button class="pill" onclick="filterHist('profit',this)">Profit</button>
+  <button class="pill" onclick="filterHist('referral',this)">Referral</button>
+  <button class="pill" onclick="filterHist('transfer',this)">Transfer</button>
+</div>
+<div class="cc" style="margin-top:14px"><div class="txn-list" id="hist-list"></div></div>
+</div>
+
+<!-- REFERRAL -->
+<div class="screen" id="s-referral">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Referral Program</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc">
+    <div style="font-size:13px;color:var(--txt2);margin-bottom:10px;font-weight:500">Your Referral Link</div>
+    <div class="ref-code-box" id="ref-link-box">Loading...</div>
+    <div style="display:flex;gap:8px">
+      <button class="btn btn-outline btn-sm" onclick="copyRef()">📋 Copy</button>
+      <button class="btn btn-ghost btn-sm" onclick="shareRef()">🔗 Share</button>
+    </div>
+    <div style="margin-top:16px">
+      <div style="font-size:12px;color:var(--txt3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Refer Bonus (on first invest)</div>
+      <div class="ref-levels" id="ref-levels-display"></div>
+    </div>
+    <div style="margin-top:16px;padding:14px;background:var(--bg3);border-radius:var(--r2);border:1px solid var(--border)">
+      <div style="font-size:12px;color:var(--txt3);margin-bottom:8px;font-weight:600;text-transform:uppercase;letter-spacing:.5px">Level Up System</div>
+      <div id="level-info-display"></div>
+    </div>
+  </div>
+  <div class="cc" style="margin-top:0"><div class="cc-title">My Team (<span id="ref-team-count">0</span>)</div><div id="ref-team"></div></div>
+</div>
+</div>
+
+<!-- PROFILE -->
+<div class="screen" id="s-profile">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Profile</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="prof-hero">
+    <div class="prof-avatar">👤</div>
+    <div class="prof-name" id="p-name">Loading...</div>
+    <div class="prof-id" id="p-id"></div>
+    <div id="p-level-badge" style="margin-top:8px"></div>
+    <div style="margin-top:12px;padding-bottom:20px"></div>
+  </div>
+  <div class="info-card">
+    <div class="ir"><span class="ir-label">📧 Email</span><span class="ir-val" id="p-email">—</span></div>
+    <div class="ir"><span class="ir-label">✅ Verified</span><span class="ir-val" id="p-verified">—</span></div>
+    <div class="ir"><span class="ir-label">🏷️ Ref Code</span><span class="ir-val" id="p-refcode" style="color:var(--gold);font-family:'JetBrains Mono',monospace;font-size:13px">—</span></div>
+    <div class="ir"><span class="ir-label">🔐 KYC</span><span class="ir-val" id="p-kyc">—</span></div>
+    <div class="ir"><span class="ir-label">📅 Joined</span><span class="ir-val" id="p-joined">—</span></div>
+    <div class="ir"><span class="ir-label">👥 My Refers</span><span class="ir-val" id="p-refers" style="color:var(--blue)">0</span></div>
+    <div class="ir"><span class="ir-label">💰 Ref Earned</span><span class="ir-val" id="p-ref-earned" style="color:var(--gold)">0</span></div>
+  </div>
+  <div class="cc" style="display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:14px">
+    <button class="btn btn-ghost btn-sm" onclick="nav('s-kyc')">🔐 KYC</button>
+    <button class="btn btn-ghost btn-sm" onclick="nav('s-changepin')">🔑 PIN</button>
+    <button class="btn btn-ghost btn-sm" onclick="nav('s-support')">💬 Support</button>
+    <button class="btn btn-danger btn-sm" onclick="doLogout()">🚪 Logout</button>
+  </div>
+</div>
+</div>
+
+<!-- KYC -->
+<div class="screen" id="s-kyc">
+<div class="ph"><div class="back-btn" onclick="nav('s-profile')">←</div><h1>KYC Verification</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc">
+    <div style="font-size:13px;color:var(--txt2);margin-bottom:16px;line-height:1.6">Complete KYC to unlock higher withdrawal limits.</div>
+    <div class="fg"><label>NID / Aadhaar / Passport</label><input type="text" id="kyc-nid" placeholder="Enter ID number"></div>
+    <div class="fg"><label>Front Photo URL</label><input type="text" id="kyc-front" placeholder="Image URL (optional)"></div>
+    <div class="fg"><label>Back Photo URL</label><input type="text" id="kyc-back" placeholder="Image URL (optional)"></div>
+    <div class="fg"><label>Selfie URL</label><input type="text" id="kyc-selfie" placeholder="Selfie URL (optional)"></div>
+    <button class="btn btn-gold" onclick="submitKYC()">Submit KYC</button>
+    <div class="alert alert-err" id="kyc-err"></div>
+    <div class="alert alert-ok" id="kyc-ok"></div>
+  </div>
+</div>
+</div>
+
+<!-- CHANGE PIN -->
+<div class="screen" id="s-changepin">
+<div class="ph"><div class="back-btn" onclick="nav('s-profile')">←</div><h1>Change PIN</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc">
+    <div class="fg"><label>Current PIN</label><input type="password" id="cp-old" placeholder="Current 4-digit PIN" maxlength="4"></div>
+    <div class="fg"><label>New PIN</label><input type="password" id="cp-new" placeholder="New 4-digit PIN" maxlength="4"></div>
+    <div class="fg"><label>Confirm PIN</label><input type="password" id="cp-conf" placeholder="Repeat new PIN" maxlength="4"></div>
+    <button class="btn btn-gold" onclick="changePin()">Update PIN</button>
+    <div class="alert alert-err" id="cp-err"></div>
+    <div class="alert alert-ok" id="cp-ok"></div>
+  </div>
+</div>
+</div>
+
+<!-- SUPPORT -->
+<div class="screen" id="s-support">
+<div class="ph"><div class="back-btn" onclick="nav('s-profile')">←</div><h1>Support Chat</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div class="cc">
+    <div class="chat-box" id="chat-box"></div>
+    <div style="display:flex;gap:8px">
+      <input type="text" id="chat-inp" placeholder="Type your message..." onkeydown="if(event.key==='Enter')sendChat()"
+        style="flex:1;background:var(--bg3);border:1px solid var(--border);border-radius:var(--r3);padding:11px 14px;color:var(--txt);font-family:'Inter',sans-serif;font-size:13px;outline:none">
+      <button class="btn btn-gold btn-sm" onclick="sendChat()">Send</button>
+    </div>
+  </div>
+</div>
+</div>
+
+<!-- NOTIFICATIONS -->
+<div class="screen" id="s-notif">
+<div class="ph"><div class="back-btn" onclick="nav('s-dash')">←</div><h1>Notifications</h1></div>
+<div class="scroll" style="padding-bottom:30px">
+  <div style="padding:14px 18px 0" id="notif-list"></div>
+</div>
+</div>
+
+<!-- INVEST CONFIRM MODAL -->
+<div class="modal-bg" id="invest-modal" onclick="if(event.target===this)closeModal('invest-modal')">
+<div class="modal">
+  <div class="modal-handle"></div>
+  <button class="modal-close" onclick="closeModal('invest-modal')">✕</button>
+  <h3>⚡ Confirm Investment</h3>
+  <div class="roi-display">
+    <div class="roi-row"><span class="roi-key">Plan Amount</span><span class="roi-val" id="im-plan-amt" style="color:var(--gold)">—</span></div>
+    <div class="roi-row"><span class="roi-key">Profit %</span><span class="roi-val" id="im-profit-pct" style="color:var(--green)">—</span></div>
+    <div class="roi-row"><span class="roi-key">You'll Receive</span><span class="roi-val" id="im-receive" style="color:var(--green)">—</span></div>
+    <div class="roi-row"><span class="roi-key">Credited in</span><span class="roi-val">~1 minute</span></div>
+    <div class="roi-row"><span class="roi-key">Your Balance</span><span class="roi-val" id="im-cur-bal">—</span></div>
+  </div>
+  <div style="background:var(--gold-bg);border:1px solid rgba(196,154,42,0.2);border-radius:var(--r2);padding:12px;margin-bottom:16px;font-size:13px;color:var(--gold-d);line-height:1.5">
+    ⏰ Today's window: <span id="im-time-window" style="font-weight:600"></span>
+  </div>
+  <button class="btn btn-gold" onclick="confirmInvest()" id="confirm-invest-btn">Confirm Investment ✓</button>
+  <div class="alert alert-err" id="im-err"></div>
+</div>
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-app.js";
+import {
+  getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword,
+  signOut, onAuthStateChanged, sendEmailVerification, sendPasswordResetEmail,
+  updatePassword
+} from "https://www.gstatic.com/firebasejs/11.0.0/firebase-auth.js";
+import { getFirestore, doc, getDoc, setDoc, updateDoc, collection, addDoc, query, where, orderBy, getDocs, serverTimestamp, increment, runTransaction, limit } from "https://www.gstatic.com/firebasejs/11.0.0/firebase-firestore.js";
+
+// ════════════════════════════════════════════
+// FIREBASE CONFIG — replace with your own from .env or Firebase Console
+// ════════════════════════════════════════════
+const firebaseConfig = {
+  apiKey:"AIzaSyAzsIori7vZL7Is4-w3VqESvFcFAxzWV8w",
+  authDomain:"novafundx.firebaseapp.com",
+  projectId:"novafundx",
+  storageBucket:"novafundx.firebasestorage.app",
+  messagingSenderId:"557771441211",
+  appId:"1:557771441211:web:b0ffc9ac09ccac3e1a881e"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+const db = getFirestore(app);
+
+// ════════════════════════════════════════════
+// STATE
+// ════════════════════════════════════════════
+let currentUser = null;
+let settings = {};
+let regNewPin = null;
+let currentDepMethod = null;
+let dailyPlan = null;
+let selectedPlanOpt = null;
+let dashRefreshTimer = null;
+
+// ════════════════════════════════════════════
+// RATE LIMITER — client-side brute force protection
+// (Note: this is a UX nicety only — real protection must be enforced
+//  server-side via Firestore Security Rules / Cloud Functions, since
+//  any client-side check can be bypassed by calling Firestore directly.)
+// ════════════════════════════════════════════
+const rateLimits = {};
+function checkRateLimit(key, maxAttempts, windowMs) {
+  const now = Date.now();
+  if(!rateLimits[key]) rateLimits[key] = [];
+  rateLimits[key] = rateLimits[key].filter(t => now - t < windowMs);
+  if(rateLimits[key].length >= maxAttempts) return false;
+  rateLimits[key].push(now);
+  return true;
+}
+
+// ════════════════════════════════════════════
+// HELPERS
+// ════════════════════════════════════════════
+window.showToast = (msg, dur=3000) => {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('on');
+  setTimeout(() => t.classList.remove('on'), dur);
+};
+
+function showAlert(id, msg) {
+  const el = document.getElementById(id);
+  if(el){ el.textContent=msg; el.classList.add('on'); setTimeout(()=>el.classList.remove('on'),6000); }
+}
+function clearAlerts(...ids){ ids.forEach(id=>{ const el=document.getElementById(id); if(el) el.classList.remove('on'); }); }
+function fmtDate(ts){ if(!ts) return '—'; try{ const d=ts.toDate?ts.toDate():new Date(ts); return d.toLocaleString('en-GB',{day:'2-digit',month:'short',year:'2-digit',hour:'2-digit',minute:'2-digit'}); }catch(e){return '—';} }
+function sym(){ return settings.currency||'৳'; }
+
+// Sanitize input to prevent XSS
+function sanitize(str){ return String(str||'').replace(/[<>&"']/g,c=>({'<':'&lt;','>':'&gt;','&':'&amp;','"':'&quot;',"'":'&#39;'}[c])); }
+
+// SHA-256 PIN hash with separate salt
+// NOTE: this is a static client-side salt and offers limited protection on
+// its own. Real protection comes from Firestore Security Rules that prevent
+// any client from reading/writing other users' `pin` field, and from
+// rate-limiting withdrawal/transfer attempts server-side (Cloud Functions).
+async function hashPin(pin) {
+  const encoder = new TextEncoder();
+  const data = encoder.encode(pin + 'nfx_pin_2024_secure');
+  const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+  return Array.from(new Uint8Array(hashBuffer)).map(b=>b.toString(16).padStart(2,'0')).join('');
+}
+
+// Generate a random 4-digit PIN (instead of a fixed default "1234")
+function generateRandomPin(){
+  return String(Math.floor(1000 + Math.random()*9000));
+}
+
+// ════════════════════════════════════════════
+// SETTINGS
+// ════════════════════════════════════════════
+async function loadSettings() {
+  try {
+    const snap = await getDoc(doc(db,'settings','main'));
+    settings = snap.exists() ? snap.data() : defaultSettings();
+    if(!snap.exists()) await setDoc(doc(db,'settings','main'), settings);
+  } catch(e){ settings = defaultSettings(); }
+}
+
+function defaultSettings(){
+  return {
+    siteName:'NOVAFUNDX', currency:'৳',
+    notice:'Welcome to NOVAFUNDX — Earn daily profits!',
+    telegram:'', whatsapp:'', facebook:'',
+    minDeposit:100, minWithdraw:200, maxWithdraw:50000,
+    withdrawFee:2, transferFee:1,
+    refBonus:true,
+    refL1:5, refL2:3, refL3:2, refL4:1, refL5:0.5,
+    level1Min:0, level2Min:10, level3Min:50, level4Min:100, level5Min:200,
+    levelProfitBonus1:0, levelProfitBonus2:0.5, levelProfitBonus3:1, levelProfitBonus4:1.5, levelProfitBonus5:2,
+    depositOpen:true, withdrawOpen:true, investOpen:true, transferOpen:true,
+    registrationOpen:true
+  };
+}
+
+// ════════════════════════════════════════════
+// AUTH MODES
+// ════════════════════════════════════════════
+window.authMode = (mode) => {
+  document.querySelectorAll('.auth-tab').forEach((t,i)=>t.classList.toggle('on',(mode==='login'&&i===0)||(mode==='register'&&i===1)));
+  ['form-login','form-reg','form-pin-reveal','form-forgot'].forEach(id=>{ const e=document.getElementById(id); if(e) e.style.display='none'; });
+  const target = mode==='login'?'form-login':'form-reg';
+  document.getElementById(target).style.display='';
+};
+
+window.showForgotForm = () => {
+  ['form-login','form-reg','form-pin-reveal'].forEach(id=>{ document.getElementById(id).style.display='none'; });
+  document.getElementById('form-forgot').style.display='';
+};
+
+// ════════════════════════════════════════════
+// LOGIN — with rate limiting
+// ════════════════════════════════════════════
+window.doLogin = async () => {
+  const email = document.getElementById('li-email').value.trim().toLowerCase();
+  const pass = document.getElementById('li-pass').value;
+  clearAlerts('login-err');
+  if(!email||!pass){ showAlert('login-err','Please fill in all fields'); return; }
+
+  // Rate limit: 5 attempts per 5 minutes
+  if(!checkRateLimit('login_'+email, 5, 5*60*1000)){
+    document.getElementById('login-rate-limit').style.display='block';
+    setTimeout(()=>document.getElementById('login-rate-limit').style.display='none', 10000);
+    return;
+  }
+
+  const btn = document.getElementById('login-btn');
+  btn.disabled = true; btn.textContent = 'Signing in...';
+  try {
+    const cred = await signInWithEmailAndPassword(auth, email, pass);
+    const snap = await getDoc(doc(db,'users',cred.user.uid));
+    if(!snap.exists()){ showAlert('login-err','Account data not found. Contact support.'); await signOut(auth); btn.disabled=false; btn.textContent='Sign In →'; return; }
+    const userData = snap.data();
+    if(userData.blocked){ showAlert('login-err','Account suspended. Contact support.'); await signOut(auth); btn.disabled=false; btn.textContent='Sign In →'; return; }
+    currentUser = {id:cred.user.uid, ...userData};
+    try { await addDoc(collection(db,'audit_logs'),{ userId:currentUser.id, action:'login', createdAt:serverTimestamp() }); } catch(e){}
+    startDashRefresh(cred.user.uid);
+    nav('s-dash');
+  } catch(e){
+    const map = {
+      'auth/invalid-credential':'Wrong email or password',
+      'auth/invalid-email':'Invalid email address',
+      'auth/user-not-found':'No account with this email',
+      'auth/wrong-password':'Wrong email or password',
+      'auth/too-many-requests':'Too many attempts. Try again later.'
+    };
+    showAlert('login-err', map[e.code] || 'Login failed. Try again.');
+  }
+  btn.disabled=false; btn.textContent='Sign In →';
+};
+
+// ════════════════════════════════════════════
+// REGISTER
+// ════════════════════════════════════════════
+window.doRegister = async () => {
+  const name = document.getElementById('r-name').value.trim();
+  const email = document.getElementById('r-email').value.trim().toLowerCase();
+  const pass = document.getElementById('r-pass').value;
+  const refCode = document.getElementById('r-ref').value.trim().toUpperCase();
+  clearAlerts('reg-err','reg-ok');
+
+  if(!name||!email||!pass){ showAlert('reg-err','Please fill all required fields'); return; }
+  if(name.length < 2){ showAlert('reg-err','Name too short'); return; }
+  if(pass.length < 6){ showAlert('reg-err','Password must be at least 6 characters'); return; }
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ showAlert('reg-err','Invalid email address'); return; }
+  if(settings.registrationOpen===false){ showAlert('reg-err','Registration is currently closed'); return; }
+  if(!checkRateLimit('register', 5, 10*60*1000)){ showAlert('reg-err','Too many attempts. Wait a few minutes.'); return; }
+
+  const btn = document.getElementById('reg-btn');
+  btn.disabled=true; btn.textContent='Creating account...';
+  try {
+    const cred = await createUserWithEmailAndPassword(auth, email, pass);
+    const uid = cred.user.uid;
+
+    // Validate referral code (if any) BEFORE writing user doc
+    let refDocId = null, refValid = '';
+    if(refCode){
+      try {
+        const refQ = query(collection(db,'users'), where('refCode','==',refCode), limit(1));
+        const refSnap = await getDocs(refQ);
+        if(!refSnap.empty){ refDocId = refSnap.docs[0].id; refValid = refCode; }
+      } catch(e){ /* ignore — referral is optional */ }
+    }
+
+    const myRefCode = 'REF-'+Math.random().toString(36).slice(2,8).toUpperCase();
+    const newPin = generateRandomPin();
+    const hashedPin = await hashPin(newPin);
+
+    const userData = {
+      id:uid, name:sanitize(name), email, phone:'',
+      pin:hashedPin, balance:0, totalDeposit:0, totalWithdraw:0,
+      totalEarning:0, refEarning:0, directRefers:0,
+      status:'active', kyc:'pending', level:1,
+      blocked:false, refCode:myRefCode,
+      refBy:refValid,
+      referralBonusPaid:false,
+      joined:new Date().toISOString().slice(0,10),
+      createdAt:serverTimestamp()
+    };
+    await setDoc(doc(db,'users',uid), userData);
+
+    // Update referrer's directRefers count
+    if(refDocId) {
+      try { await updateDoc(doc(db,'users',refDocId),{directRefers:increment(1)}); } catch(e){ console.warn('Ref update failed',e); }
+    }
+
+    // Send email verification (free, built into Firebase Auth)
+    try { await sendEmailVerification(cred.user); } catch(e){ console.warn('Verify email failed',e); }
+
+    currentUser = userData;
+    await addNotification(uid,'🎉 Welcome to NOVAFUNDX!','Your account is ready. Please verify your email and save your transaction PIN.','system');
+
+    // Show the PIN once so the user can save it
+    regNewPin = newPin;
+    document.getElementById('pin-reveal-val').textContent = newPin;
+    document.getElementById('form-reg').style.display='none';
+    document.getElementById('form-pin-reveal').style.display='';
+  } catch(e){
+    const map = {
+      'auth/email-already-in-use':'This email is already registered',
+      'auth/invalid-email':'Invalid email address',
+      'auth/weak-password':'Password must be at least 6 characters'
+    };
+    showAlert('reg-err', map[e.code] || ('Registration failed: '+e.message));
+  }
+  btn.disabled=false; btn.textContent='Create Account →';
+};
+
+window.finishPinReveal = () => {
+  regNewPin = null;
+  if(currentUser) startDashRefresh(currentUser.id);
+  nav('s-dash');
+};
+
+// ════════════════════════════════════════════
+// FORGOT PASSWORD — Firebase built-in reset email (free)
+// ════════════════════════════════════════════
+window.sendPasswordReset = async () => {
+  clearAlerts('fp-err','fp-ok');
+  const email = document.getElementById('fp-email').value.trim().toLowerCase();
+  if(!email){ showAlert('fp-err','Enter your email'); return; }
+  if(!checkRateLimit('pw_reset',3,10*60*1000)){ showAlert('fp-err','Too many requests. Wait 10 minutes.'); return; }
+  const btn = document.getElementById('fp-btn');
+  btn.disabled=true; btn.textContent='Sending...';
+  try {
+    await sendPasswordResetEmail(auth, email);
+    showAlert('fp-ok','✅ If this email is registered, a reset link has been sent.');
+  } catch(e){
+    // Don't reveal whether the email exists — generic message
+    if(e.code==='auth/invalid-email'){ showAlert('fp-err','Invalid email address'); }
+    else { showAlert('fp-ok','✅ If this email is registered, a reset link has been sent.'); }
+  }
+  btn.disabled=false; btn.textContent='Send Reset Link →';
+};
+
+// ════════════════════════════════════════════
+// EMAIL VERIFICATION RESEND
+// ════════════════════════════════════════════
+window.resendVerification = async () => {
+  if(!auth.currentUser) return;
+  if(!checkRateLimit('resend_verify',3,5*60*1000)){ showToast('Too many requests. Wait a few minutes.'); return; }
+  try {
+    await sendEmailVerification(auth.currentUser);
+    showToast('✅ Verification email sent!');
+  } catch(e){ showToast('Failed to send: '+e.message); }
+};
+
+// ════════════════════════════════════════════
+// AUTH STATE
+// ════════════════════════════════════════════
+onAuthStateChanged(auth, async (user) => {
+  if(user && !currentUser) {
+    try {
+      const snap = await getDoc(doc(db,'users',user.uid));
+      if(snap.exists()){
+        currentUser = {id:user.uid,...snap.data()};
+        if(currentUser.blocked){ await signOut(auth); nav('s-login'); document.getElementById('page-loader').style.display='none'; return; }
+        startDashRefresh(user.uid);
+        nav('s-dash');
+      } else { nav('s-login'); }
+    } catch(e){ nav('s-login'); }
+  } else if(!user && !currentUser){ nav('s-login'); }
+  document.getElementById('page-loader').style.display='none';
+});
+
+function startDashRefresh(uid){
+  if(dashRefreshTimer) clearInterval(dashRefreshTimer);
+  dashRefreshTimer = setInterval(async()=>{
+    if(!currentUser) return;
+    try {
+      const snap = await getDoc(doc(db,'users',uid));
+      if(snap.exists()){ currentUser={id:uid,...snap.data()}; updateDashboard(); checkNotifDot(); }
+      // Reflect latest email verification status
+      if(auth.currentUser) await auth.currentUser.reload().catch(()=>{});
+    } catch(e){}
+  }, 30000);
+}
+
+// ════════════════════════════════════════════
+// LOGOUT
+// ════════════════════════════════════════════
+window.doLogout = async () => {
+  if(dashRefreshTimer) clearInterval(dashRefreshTimer);
+  currentUser = null;
+  await signOut(auth);
+  nav('s-login');
+};
+
+// ════════════════════════════════════════════
+// NAV
+// ════════════════════════════════════════════
+window.nav = (screenId) => {
+  document.querySelectorAll('.screen').forEach(s=>s.classList.remove('on'));
+  document.getElementById(screenId)?.classList.add('on');
+  const loaders = {
+    's-dash':updateDashboard,
+    's-deposit':loadDepositScreen,
+    's-withdraw':loadWithdrawScreen,
+    's-invest':loadInvestScreen,
+    's-history':()=>loadHistory('all'),
+    's-referral':loadReferral,
+    's-profile':loadProfile,
+    's-notif':loadNotifications,
+    's-support':loadChat,
+    's-transfer':loadTransferHistory
+  };
+  loaders[screenId]?.();
+};
+
+window.dashTab = (tab) => {
+  document.querySelectorAll('.nav-item').forEach(n=>n.classList.remove('on'));
+  if(tab==='home'){ document.getElementById('nt-home').classList.add('on'); nav('s-dash'); }
+  if(tab==='invest'){ document.getElementById('nt-inv').classList.add('on'); nav('s-invest'); }
+};
+
+window.closeModal = id => document.getElementById(id).classList.remove('on');
+
+// ════════════════════════════════════════════
+// LEVEL SYSTEM
+// ════════════════════════════════════════════
+function getUserLevel(directRefers){
+  const r=directRefers||0;
+  if(r>=(settings.level5Min||200)) return 5;
+  if(r>=(settings.level4Min||100)) return 4;
+  if(r>=(settings.level3Min||50)) return 3;
+  if(r>=(settings.level2Min||10)) return 2;
+  return 1;
+}
+
+function getLevelLabel(lvl){ return {1:'⭐ Level 1',2:'🌟 Level 2',3:'💫 Level 3',4:'🔥 Level 4',5:'👑 Level 5'}[lvl]||'⭐ Level 1'; }
+function renderLevelBadge(lvl){ return `<span class="level-badge level-${lvl}">${getLevelLabel(lvl)}</span>`; }
+
+// ════════════════════════════════════════════
+// DASHBOARD
+// ════════════════════════════════════════════
+async function updateDashboard(){
+  if(!currentUser) return;
+  const u=currentUser, s=sym();
+  document.getElementById('d-balance').textContent=(u.balance||0).toFixed(2);
+  document.getElementById('d-sym').textContent=s;
+  document.getElementById('d-total-earn').textContent=s+(u.totalEarning||0).toFixed(2);
+  document.getElementById('d-dep').textContent=s+(u.totalDeposit||0).toFixed(2);
+  document.getElementById('d-wit').textContent=s+(u.totalWithdraw||0).toFixed(0);
+  document.getElementById('d-ref-earn').textContent=s+(u.refEarning||0).toFixed(0);
+  document.getElementById('d-refers').textContent=u.directRefers||0;
+  document.getElementById('d-team').textContent=u.teamSize||0;
+  const level=getUserLevel(u.directRefers);
+  if((currentUser.level||1)!==level) try{ await updateDoc(doc(db,'users',u.id),{level}); currentUser.level=level; }catch(e){}
+  document.getElementById('d-level-badge').innerHTML=renderLevelBadge(level);
+  const badge=document.getElementById('d-status-badge');
+  badge.textContent=u.blocked?'Blocked':'Active';
+  badge.className='badge '+(u.blocked?'badge-blocked':'badge-active');
+  document.getElementById('ticker-text').textContent=settings.notice||'Welcome to NOVAFUNDX!';
+
+  // Email verification banner
+  const verified = auth.currentUser?.emailVerified;
+  document.getElementById('verify-banner').style.display = verified ? 'none' : 'flex';
+
+  loadTodayProfit();
+  loadDailyCard();
+  loadRecentTxns();
+}
+
+async function loadTodayProfit(){
+  if(!currentUser) return;
+  const today=new Date().toISOString().slice(0,10);
+  try {
+    const q=query(collection(db,'transactions'),where('userId','==',currentUser.id),where('type','==','profit'),where('dateStr','==',today));
+    const snap=await getDocs(q);
+    const total=snap.docs.reduce((a,b)=>a+(b.data().amount||0),0);
+    document.getElementById('d-today-profit').textContent=sym()+total.toFixed(2);
+  } catch(e){}
+}
+
+// ════════════════════════════════════════════
+// DAILY INVEST CARD
+// ════════════════════════════════════════════
+async function loadDailyCard(){
+  if(!currentUser) return;
+  const snap=await getDoc(doc(db,'dailyPlan','today'));
+  const body=document.getElementById('daily-body');
+  const statusBadge=document.getElementById('daily-status-badge');
+  if(!snap.exists()||!snap.data().active){
+    statusBadge.textContent='Closed'; statusBadge.style.background='rgba(220,38,38,0.1)'; statusBadge.style.color='var(--red)';
+    body.innerHTML='<div class="empty-state"><div class="empty-icon">⏳</div><div class="empty-text">No investment plan available today</div></div>';
+    return;
+  }
+  dailyPlan=snap.data();
+  const now=new Date(), todayStr=now.toISOString().slice(0,10);
+  const isOpen=now>=new Date(todayStr+'T'+dailyPlan.startTime+':00')&&now<=new Date(todayStr+'T'+dailyPlan.endTime+':00');
+  statusBadge.textContent=isOpen?'🟢 Open':'🔴 Closed';
+  statusBadge.style.background=isOpen?'rgba(22,163,74,0.12)':'rgba(220,38,38,0.1)';
+  statusBadge.style.color=isOpen?'var(--green)':'var(--red)';
+  const todayInv=await getDocs(query(collection(db,'investments'),where('userId','==',currentUser.id),where('dateStr','==',todayStr)));
+  const alreadyDone=!todayInv.empty;
+  const s=sym();
+  const plansHTML=(dailyPlan.plans||[]).map((p,i)=>`
+    <div class="daily-plan-opt ${selectedPlanOpt===i?'selected':''}" onclick="selectPlan(${i})">
+      <div class="daily-plan-amt">${s}${(p.amount||0).toLocaleString()}</div>
+      <div class="daily-plan-profit">${p.profit>0?'+':''}${p.profit}% profit</div>
+      <div class="daily-plan-return">Get: ${s}${((p.amount||0)*(1+(p.profit||0)/100)).toFixed(0)}</div>
+    </div>`).join('');
+  body.innerHTML=`
+    <div class="daily-invest-time"><span>Window:</span><span class="time-badge">${dailyPlan.startTime} – ${dailyPlan.endTime}</span></div>
+    ${alreadyDone?'<div style="background:var(--green-bg);border:1px solid rgba(22,163,74,0.2);border-radius:var(--r3);padding:10px 14px;font-size:13px;color:var(--green);font-weight:500;margin-bottom:12px">✅ You already invested today! Come back tomorrow.</div>':''}
+    <div class="daily-plans-grid">${plansHTML}</div>
+    ${!alreadyDone&&isOpen?`<button class="btn btn-gold" onclick="openInvestModal()">Invest Now ⚡</button>`:''}
+    ${!isOpen&&!alreadyDone?`<div style="font-size:12px;color:var(--txt3);text-align:center;padding:8px">Window opens at ${dailyPlan.startTime}</div>`:''}`;
+}
+
+window.selectPlan=(idx)=>{ selectedPlanOpt=idx; loadDailyCard(); };
+
+window.openInvestModal=()=>{
+  if(!dailyPlan){showToast('No plan available');return}
+  if(selectedPlanOpt===null||selectedPlanOpt===undefined){showToast('Select a plan first');return}
+  const plan=dailyPlan.plans[selectedPlanOpt];
+  const s=sym();
+  document.getElementById('im-plan-amt').textContent=s+(plan.amount||0).toLocaleString();
+  document.getElementById('im-profit-pct').textContent=plan.profit+'%';
+  document.getElementById('im-receive').textContent=s+(plan.amount*(1+plan.profit/100)).toFixed(2);
+  document.getElementById('im-cur-bal').textContent=s+(currentUser.balance||0).toFixed(2);
+  document.getElementById('im-time-window').textContent=dailyPlan.startTime+' – '+dailyPlan.endTime;
+  clearAlerts('im-err');
+  document.getElementById('invest-modal').classList.add('on');
+};
+
+window.confirmInvest=async()=>{
+  if(!dailyPlan||selectedPlanOpt===null) return;
+  const plan=dailyPlan.plans[selectedPlanOpt];
+  clearAlerts('im-err');
+  if(!settings.investOpen){showAlert('im-err','Investments are disabled');return}
+  const now=new Date(), todayStr=now.toISOString().slice(0,10);
+  const isOpen=now>=new Date(todayStr+'T'+dailyPlan.startTime+':00')&&now<=new Date(todayStr+'T'+dailyPlan.endTime+':00');
+  if(!isOpen){showAlert('im-err',`Window: ${dailyPlan.startTime} – ${dailyPlan.endTime}`);return}
+  const todayInv=await getDocs(query(collection(db,'investments'),where('userId','==',currentUser.id),where('dateStr','==',todayStr)));
+  if(!todayInv.empty){showAlert('im-err','Already invested today!');return}
+
+  const btn=document.getElementById('confirm-invest-btn');
+  btn.disabled=true; btn.textContent='Processing...';
+
+  // Atomic balance deduction
+  try {
+    await runTransaction(db,async(tx)=>{
+      const uRef=doc(db,'users',currentUser.id);
+      const uSnap=await tx.get(uRef);
+      if(!uSnap.exists()) throw new Error('User not found');
+      const bal=uSnap.data().balance||0;
+      if(bal<plan.amount) throw new Error('Insufficient balance');
+      tx.update(uRef,{balance:bal-plan.amount});
+    });
+  } catch(e){
+    showAlert('im-err',e.message==='Insufficient balance'?'Insufficient balance':'Transaction failed. Retry.');
+    btn.disabled=false; btn.textContent='Confirm Investment ✓';
+    return;
+  }
+
+  const profit=plan.amount*plan.profit/100;
+  const levelBonuses=[0,settings.levelProfitBonus1||0,settings.levelProfitBonus2||0.5,settings.levelProfitBonus3||1,settings.levelProfitBonus4||1.5,settings.levelProfitBonus5||2];
+  const bonusPct=levelBonuses[currentUser.level||1]||0;
+  const bonusAmt=plan.amount*bonusPct/100;
+  const totalReturn=plan.amount+profit+bonusAmt;
+  const s=sym();
+  const creditAt = Date.now()+60000; // when profit should be credited
+
+  const invRef=await addDoc(collection(db,'investments'),{
+    userId:currentUser.id, planAmount:plan.amount,
+    profitPct:plan.profit, profitAmt:profit,
+    levelBonus:bonusAmt, totalReturn,
+    status:'processing', dateStr:todayStr,
+    creditAt, createdAt:serverTimestamp()
+  });
+  await addDoc(collection(db,'transactions'),{
+    userId:currentUser.id, type:'invest', amount:plan.amount,
+    status:'processing', note:`Daily Invest – ${plan.profit}% profit`,
+    dateStr:todayStr, createdAt:serverTimestamp()
+  });
+
+  closeModal('invest-modal');
+  showToast('✅ Investment placed! Profit in ~1 minute.');
+  selectedPlanOpt=null;
+  loadDailyCard();
+  updateDashboard();
+  btn.disabled=false; btn.textContent='Confirm Investment ✓';
+
+  // NOTE: setTimeout only works while this tab stays open. If the user closes
+  // the page before the timer fires, the investment stays "processing" and
+  // is picked up by checkPendingInvestments() on the next page load / dashboard
+  // refresh instead — see below.
+  scheduleProfitCredit(invRef.id, currentUser.id, plan, profit, bonusAmt, bonusPct, totalReturn, todayStr, 60000);
+};
+
+// Credits the profit for a single processing investment. Safe to call
+// multiple times — re-checks status inside the transaction so it can't
+// double-credit even if triggered from multiple places (timer + page reload).
+async function creditInvestmentProfit(invId, userId, profit, bonusAmt, bonusPct, totalReturn, planProfitPct, dateStr){
+  const s=sym();
+  let credited=false;
+  try {
+    await runTransaction(db,async(tx)=>{
+      const invRef=doc(db,'investments',invId);
+      const invSnap=await tx.get(invRef);
+      if(!invSnap.exists()||invSnap.data().status!=='processing') return; // already done
+      const uRef=doc(db,'users',userId);
+      const uSnap=await tx.get(uRef);
+      if(!uSnap.exists()) return;
+      tx.update(uRef,{ balance:increment(totalReturn), totalEarning:increment(profit+bonusAmt) });
+      tx.update(invRef,{status:'completed'});
+      credited=true;
+    });
+  } catch(e){ console.error('Profit credit error',e); return; }
+  if(!credited) return;
+
+  await addDoc(collection(db,'transactions'),{
+    userId, type:'profit', amount:profit+bonusAmt,
+    status:'completed', note:`Daily Profit (${planProfitPct}%${bonusPct>0?' +'+bonusPct+'% level bonus':''})`,
+    dateStr, createdAt:serverTimestamp()
+  });
+  await addNotification(userId,'💰 Profit Credited!',`${s}${(profit+bonusAmt).toFixed(2)} daily profit added to your balance.`,'profit');
+
+  // Referral bonus — atomic, one-time only
+  if(settings.refBonus){
+    try {
+      const uSnap2=await getDoc(doc(db,'users',userId));
+      const uData=uSnap2.exists()?uSnap2.data():null;
+      if(uData && uData.refBy && !uData.referralBonusPaid){
+        const refQ=query(collection(db,'users'),where('refCode','==',uData.refBy),limit(1));
+        const refSnap=await getDocs(refQ);
+        if(!refSnap.empty){
+          const referrerId=refSnap.docs[0].id;
+          const referrerData=refSnap.docs[0].data();
+          const refPcts=[0,settings.refL1||5,settings.refL2||3,settings.refL3||2,settings.refL4||1,settings.refL5||0.5];
+          const refBonus=(uData.lastInvestAmount||0)*(refPcts[referrerData.level||1]||5)/100;
+          let paid=false;
+          await runTransaction(db,async(tx)=>{
+            const sRef=doc(db,'users',userId);
+            const sSnap=await tx.get(sRef);
+            if(!sSnap.exists()||sSnap.data().referralBonusPaid) return;
+            tx.update(sRef,{referralBonusPaid:true});
+            tx.update(doc(db,'users',referrerId),{
+              balance:increment(refBonus),
+              refEarning:increment(refBonus),
+              totalEarning:increment(refBonus)
+            });
+            paid=true;
+          });
+          if(paid){
+            await addDoc(collection(db,'transactions'),{
+              userId:referrerId, type:'referral', amount:refBonus,
+              status:'completed', note:`Referral bonus from ${sanitize(uData.name)}`,
+              dateStr, createdAt:serverTimestamp()
+            });
+            await addNotification(referrerId,'🤝 Referral Bonus!',`${s}${refBonus.toFixed(2)} from ${sanitize(uData.name)}'s investment.`,'referral');
+          }
+        }
+      }
+    } catch(e){ console.warn('Ref bonus error',e); }
+  }
+
+  if(currentUser && currentUser.id===userId){
+    showToast('💰 Profit credited!');
+    const uSnap=await getDoc(doc(db,'users',userId));
+    if(uSnap.exists()){ currentUser={id:userId,...uSnap.data()}; updateDashboard(); }
+  }
+}
+
+function scheduleProfitCredit(invId, userId, plan, profit, bonusAmt, bonusPct, totalReturn, dateStr, delayMs){
+  // Remember the referral base amount for use inside creditInvestmentProfit
+  updateDoc(doc(db,'users',userId),{lastInvestAmount:plan.amount}).catch(()=>{});
+  setTimeout(()=>{
+    creditInvestmentProfit(invId, userId, profit, bonusAmt, bonusPct, totalReturn, plan.profit, dateStr);
+  }, delayMs);
+}
+
+// On dashboard load, pick up any investments whose 1-minute window has
+// already passed (e.g. user closed the tab before the timeout fired).
+async function checkPendingInvestments(){
+  if(!currentUser) return;
+  try {
+    const q=query(collection(db,'investments'),where('userId','==',currentUser.id),where('status','==','processing'));
+    const snap=await getDocs(q);
+    const now=Date.now();
+    for(const d of snap.docs){
+      const inv=d.data();
+      const due = inv.creditAt || (inv.createdAt?.toMillis ? inv.createdAt.toMillis()+60000 : now);
+      if(now>=due){
+        await creditInvestmentProfit(d.id, currentUser.id, inv.profitAmt||0, inv.levelBonus||0, 0, inv.totalReturn||0, inv.profitPct||0, inv.dateStr);
+      } else {
+        // schedule for the remaining time
+        setTimeout(()=>creditInvestmentProfit(d.id, currentUser.id, inv.profitAmt||0, inv.levelBonus||0, 0, inv.totalReturn||0, inv.profitPct||0, inv.dateStr), due-now);
+      }
+    }
+  } catch(e){ console.warn('checkPendingInvestments error',e); }
+}
+
+// ════════════════════════════════════════════
+// INVEST SCREEN
+// ════════════════════════════════════════════
+async function loadInvestScreen(){
+  if(!currentUser) return;
+  const snap=await getDoc(doc(db,'dailyPlan','today'));
+  const wrap=document.getElementById('invest-daily-wrap');
+  if(!snap.exists()||!snap.data().active){
+    wrap.innerHTML='<div class="cc-title">Today\'s Plan</div><div class="empty-state"><div class="empty-icon">📅</div><div class="empty-text">No plan today</div></div>';
+  } else {
+    dailyPlan=snap.data();
+    const now=new Date(), todayStr=now.toISOString().slice(0,10);
+    const isOpen=now>=new Date(todayStr+'T'+dailyPlan.startTime+':00')&&now<=new Date(todayStr+'T'+dailyPlan.endTime+':00');
+    const todayInv=await getDocs(query(collection(db,'investments'),where('userId','==',currentUser.id),where('dateStr','==',todayStr)));
+    const done=!todayInv.empty;
+    const s=sym(), level=currentUser.level||1;
+    const bonus=[0,settings.levelProfitBonus1||0,settings.levelProfitBonus2||0.5,settings.levelProfitBonus3||1,settings.levelProfitBonus4||1.5,settings.levelProfitBonus5||2][level];
+    wrap.innerHTML=`
+      <div class="cc-title">Today's Plan <span style="font-size:11px;color:var(--txt3);font-weight:400">${dailyPlan.startTime} – ${dailyPlan.endTime}</span></div>
+      ${bonus>0?`<div style="background:var(--gold-bg);border:1px solid rgba(196,154,42,0.2);border-radius:var(--r3);padding:8px 12px;font-size:12px;color:var(--gold-d);margin-bottom:12px">⭐ Level ${level} bonus: +${bonus}% extra profit!</div>`:''}
+      ${done?'<div style="background:var(--green-bg);border:1px solid rgba(22,163,74,0.2);border-radius:var(--r3);padding:10px 14px;font-size:13px;color:var(--green);font-weight:500">✅ Already invested today!</div>':''}
+      ${!done&&!isOpen?`<div style="font-size:13px;color:var(--txt3);text-align:center;padding:10px">Window opens at ${dailyPlan.startTime}</div>`:''}
+      <div class="daily-plans-grid" style="margin-top:10px">${(dailyPlan.plans||[]).map((p,i)=>`
+        <div class="daily-plan-opt ${selectedPlanOpt===i?'selected':''}" onclick="selectPlan(${i})">
+          <div class="daily-plan-amt">${s}${(p.amount||0).toLocaleString()}</div>
+          <div class="daily-plan-profit">${p.profit>0?'+':''}${p.profit}% profit</div>
+          <div class="daily-plan-return">Get: ${s}${((p.amount||0)*(1+(p.profit||0)/100+(bonus||0)/100)).toFixed(0)}</div>
+        </div>`).join('')}</div>
+      ${!done&&isOpen?`<button class="btn btn-gold" style="margin-top:12px" onclick="openInvestModal()">Invest Now ⚡</button>`:''}`;
+  }
+  loadMyInvHistory();
+}
+
+async function loadMyInvHistory(){
+  if(!currentUser) return;
+  const q=query(collection(db,'investments'),where('userId','==',currentUser.id),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  const cont=document.getElementById('my-inv-history'), s=sym();
+  const invs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(!invs.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">📊</div><div class="empty-text">No investments yet</div></div>';return}
+  cont.innerHTML=invs.map(i=>`
+    <div class="txn-item">
+      <div class="txn-icon" style="background:rgba(124,58,237,0.1)">📊</div>
+      <div class="txn-body">
+        <div class="txn-type">Daily Invest</div>
+        <div class="txn-meta">${i.dateStr||'—'} <span class="badge badge-${i.status}" style="font-size:10px;padding:2px 6px">${i.status}</span></div>
+      </div>
+      <div class="txn-amt" style="text-align:right">
+        <div style="color:var(--purple)">-${s}${(i.planAmount||0).toFixed(2)}</div>
+        <div style="color:var(--green);font-size:12px">+${s}${(i.totalReturn||0).toFixed(2)}</div>
+      </div>
+    </div>`).join('');
+}
+
+// ════════════════════════════════════════════
+// DEPOSIT
+// ════════════════════════════════════════════
+async function loadDepositScreen(){
+  clearAlerts('dep-err','dep-ok');
+  document.getElementById('dep-form-wrap').style.display='none';
+  document.getElementById('dep-methods-wrap').style.display='';
+  if(!settings.depositOpen){
+    document.getElementById('dep-method-list').innerHTML='<div class="alert alert-err on">Deposits are currently disabled</div>';
+    return;
+  }
+  const snap=await getDocs(query(collection(db,'payMethods'),where('active','==',true)));
+  const methods=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const typeLabels={mobile:'📱 Mobile Banking',crypto:'🔐 Crypto',upi:'📲 UPI',bank:'🏦 Bank',qr:'📷 QR Code'};
+  document.getElementById('dep-method-list').innerHTML=methods.map(m=>`
+    <div class="pay-method" onclick="selectDepMethod('${sanitize(m.id)}')">
+      <div class="pm-left">
+        <div class="pm-icon">${sanitize(m.icon||'💳')}</div>
+        <div><div class="pm-name">${sanitize(m.name)}</div><div class="pm-type">${typeLabels[m.type]||sanitize(m.type)}</div></div>
+      </div>
+      <span style="color:var(--gold);font-size:18px">→</span>
+    </div>`).join('')||'<div class="empty-state"><div class="empty-icon">🚫</div><div class="empty-text">No payment methods available</div></div>';
+  loadDepHistory();
+}
+
+window.selectDepMethod=async(id)=>{
+  const snap=await getDoc(doc(db,'payMethods',id));
+  if(!snap.exists()) return;
+  const m={id,...snap.data()};
+  currentDepMethod=m;
+  document.getElementById('dep-methods-wrap').style.display='none';
+  document.getElementById('dep-form-wrap').style.display='';
+  document.getElementById('dep-form-title').textContent=sanitize(m.name)+' Deposit';
+  document.getElementById('dep-addr').textContent=sanitize(m.number||m.address||'—');
+  document.getElementById('dep-extra-info').textContent=sanitize(m.instruction||'');
+  const qrImg=document.getElementById('dep-qr-img');
+  if(m.qrUrl&&m.qrUrl.startsWith('https://')){ qrImg.src=m.qrUrl; qrImg.style.display='block'; } else { qrImg.style.display='none'; }
+  document.getElementById('dep-info-label').textContent=m.type==='upi'?'UPI ID':m.type==='crypto'?'Wallet Address ('+sanitize(m.network||'')+')':'Send to';
+  const shortcuts=m.shortcuts||[500,1000,5000,10000];
+  document.getElementById('dep-shortcuts').innerHTML=shortcuts.map(v=>`<div class="amt-chip" onclick="document.getElementById('dep-amount').value=${parseInt(v)}">${sym()}${v}</div>`).join('');
+};
+
+window.copyDepAddr=()=>{
+  const addr=document.getElementById('dep-addr').textContent;
+  navigator.clipboard?.writeText(addr).then(()=>showToast('✅ Address copied!'));
+};
+
+window.submitDeposit=async()=>{
+  const amount=parseFloat(document.getElementById('dep-amount').value);
+  const txnId=document.getElementById('dep-txn-id').value.trim();
+  const screenshot=document.getElementById('dep-screenshot').value.trim();
+  clearAlerts('dep-err','dep-ok');
+  if(!amount||amount<(settings.minDeposit||100)){showAlert('dep-err',`Minimum deposit: ${sym()}${settings.minDeposit||100}`);return}
+  if(!txnId){showAlert('dep-err','Transaction ID is required');return}
+  if(!currentDepMethod){showAlert('dep-err','Select a payment method');return}
+  if(!checkRateLimit('deposit_submit',3,5*60*1000)){showAlert('dep-err','Too many requests. Wait 5 minutes.');return}
+  await addDoc(collection(db,'transactions'),{
+    userId:currentUser.id, type:'deposit', amount, status:'pending',
+    txnId:sanitize(txnId), screenshot:sanitize(screenshot),
+    methodId:currentDepMethod.id, methodName:sanitize(currentDepMethod.name),
+    note:`Deposit via ${sanitize(currentDepMethod.name)}`,
+    dateStr:new Date().toISOString().slice(0,10), createdAt:serverTimestamp()
+  });
+  await addNotification(currentUser.id,'Deposit Submitted',`${sym()}${amount} deposit is under review.`,'pending');
+  showAlert('dep-ok','✅ Submitted! Will be approved shortly.');
+  document.getElementById('dep-amount').value='';
+  document.getElementById('dep-txn-id').value='';
+  loadDepHistory();
+};
+
+async function loadDepHistory(){
+  if(!currentUser) return;
+  const q=query(collection(db,'transactions'),where('userId','==',currentUser.id),where('type','==','deposit'),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  const txns=snap.docs.map(d=>({id:d.id,...d.data()}));
+  document.getElementById('dep-history').innerHTML=txns.length?txns.map(t=>txnHTML(t)).join(''):'<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No deposits yet</div></div>';
+}
+
+// ════════════════════════════════════════════
+// WITHDRAW
+// ════════════════════════════════════════════
+async function loadWithdrawScreen(){
+  if(!currentUser) return;
+  clearAlerts('wit-err','wit-ok');
+  const s=sym();
+  document.getElementById('wit-balance').textContent=s+(currentUser.balance||0).toFixed(2);
+  document.getElementById('wit-min').textContent=s+(settings.minWithdraw||200);
+  document.getElementById('wit-max').textContent=s+(settings.maxWithdraw||50000);
+  const snap=await getDocs(query(collection(db,'payMethods'),where('active','==',true)));
+  const methods=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const sel=document.getElementById('wit-method');
+  sel.innerHTML='<option value="">-- Select Method --</option>'+methods.map(m=>`<option value="${sanitize(m.id)}" data-type="${sanitize(m.type)}">${sanitize(m.name)}</option>`).join('');
+  loadWitHistory();
+}
+
+window.witMethodChange=()=>{
+  const sel=document.getElementById('wit-method');
+  const type=sel.options[sel.selectedIndex]?.dataset?.type||'';
+  if(type==='crypto'){document.getElementById('wit-crypto-fields').style.display='';document.getElementById('wit-fiat-fields').style.display='none';}
+  else{document.getElementById('wit-crypto-fields').style.display='none';document.getElementById('wit-fiat-fields').style.display='';}
+};
+
+window.calcWitFee=()=>{
+  const amt=parseFloat(document.getElementById('wit-amount').value)||0;
+  const fee=settings.withdrawFee||2;
+  if(amt>0){
+    document.getElementById('wit-fee-val').textContent=sym()+(amt*fee/100).toFixed(2);
+    document.getElementById('wit-net-val').textContent=sym()+(amt-(amt*fee/100)).toFixed(2);
+    document.getElementById('wit-fee-info').style.display='';
+  } else document.getElementById('wit-fee-info').style.display='none';
+};
+
+window.submitWithdraw=async()=>{
+  clearAlerts('wit-err','wit-ok');
+  if(!settings.withdrawOpen){showAlert('wit-err','Withdrawals are currently disabled');return}
+  if(auth.currentUser && !auth.currentUser.emailVerified){showAlert('wit-err','Please verify your email before withdrawing');return}
+  const amount=parseFloat(document.getElementById('wit-amount').value);
+  const methodId=document.getElementById('wit-method').value;
+  const pin=document.getElementById('wit-pin').value;
+  const sel=document.getElementById('wit-method');
+  const type=sel.options[sel.selectedIndex]?.dataset?.type||'';
+  const account=type==='crypto'?document.getElementById('wit-wallet').value.trim():document.getElementById('wit-account').value.trim();
+  const network=type==='crypto'?document.getElementById('wit-network').value:'';
+  if(!amount||!methodId||!account||!pin){showAlert('wit-err','Fill all fields');return}
+  if(!checkRateLimit('withdraw_submit_'+currentUser.id,3,10*60*1000)){showAlert('wit-err','Too many requests. Wait 10 minutes.');return}
+  const hashedPin=await hashPin(pin);
+  if(hashedPin!==currentUser.pin){showAlert('wit-err','Wrong PIN');return}
+  if(amount<(settings.minWithdraw||200)){showAlert('wit-err',`Minimum: ${sym()}${settings.minWithdraw}`);return}
+  if(amount>(settings.maxWithdraw||50000)){showAlert('wit-err',`Maximum: ${sym()}${settings.maxWithdraw}`);return}
+  if((currentUser.balance||0)<amount){showAlert('wit-err','Insufficient balance');return}
+  const fee=amount*(settings.withdrawFee||2)/100, net=amount-fee;
+  // Atomic deduction
+  try {
+    await runTransaction(db,async(tx)=>{
+      const uRef=doc(db,'users',currentUser.id);
+      const uSnap=await tx.get(uRef);
+      if(!uSnap.exists()) throw new Error('Not found');
+      if((uSnap.data().balance||0)<amount) throw new Error('Insufficient balance');
+      tx.update(uRef,{balance:increment(-amount),totalWithdraw:increment(amount)});
+    });
+  } catch(e){ showAlert('wit-err',e.message==='Insufficient balance'?'Insufficient balance':'Failed. Retry.'); return; }
+  await addDoc(collection(db,'transactions'),{
+    userId:currentUser.id, type:'withdraw', amount, fee, net, status:'pending',
+    methodId, account:sanitize(account), network:sanitize(network),
+    note:`Withdrawal via ${sanitize(sel.options[sel.selectedIndex]?.text||'')}`,
+    dateStr:new Date().toISOString().slice(0,10), createdAt:serverTimestamp()
+  });
+  await addNotification(currentUser.id,'Withdrawal Submitted',`${sym()}${amount} withdrawal under review.`,'pending');
+  showAlert('wit-ok',`✅ Submitted! You'll receive ${sym()}${net.toFixed(2)} after fee.`);
+  const uSnap=await getDoc(doc(db,'users',currentUser.id));
+  if(uSnap.exists()) currentUser={id:currentUser.id,...uSnap.data()};
+  loadWitHistory();
+};
+
+async function loadWitHistory(){
+  if(!currentUser) return;
+  const q=query(collection(db,'transactions'),where('userId','==',currentUser.id),where('type','==','withdraw'),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  document.getElementById('wit-history').innerHTML=snap.docs.length?snap.docs.map(d=>txnHTML({id:d.id,...d.data()})).join(''):'<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No withdrawals yet</div></div>';
+}
+
+// ════════════════════════════════════════════
+// TRANSFER
+// ════════════════════════════════════════════
+window.calcTrFee=()=>{
+  const amt=parseFloat(document.getElementById('tr-amount').value)||0;
+  const fee=settings.transferFee||1;
+  if(amt>0){
+    document.getElementById('tr-fee-val').textContent=sym()+(amt*fee/100).toFixed(2);
+    document.getElementById('tr-net-val').textContent=sym()+(amt-(amt*fee/100)).toFixed(2);
+    document.getElementById('tr-fee-info').style.display='';
+  } else document.getElementById('tr-fee-info').style.display='none';
+};
+
+window.submitTransfer=async()=>{
+  clearAlerts('tr-err','tr-ok');
+  if(!settings.transferOpen){showAlert('tr-err','Transfers are disabled');return}
+  const to=document.getElementById('tr-to').value.trim().toLowerCase();
+  const amount=parseFloat(document.getElementById('tr-amount').value);
+  const note=document.getElementById('tr-note').value.trim();
+  const pin=document.getElementById('tr-pin').value;
+  if(!to||!amount||!pin){showAlert('tr-err','Fill all fields');return}
+  if(!checkRateLimit('transfer_'+currentUser.id,5,10*60*1000)){showAlert('tr-err','Too many requests.');return}
+  const hashedPin=await hashPin(pin);
+  if(hashedPin!==currentUser.pin){showAlert('tr-err','Wrong PIN');return}
+  const q=query(collection(db,'users'),where('email','==',to),limit(1));
+  const snap=await getDocs(q);
+  if(snap.empty){showAlert('tr-err','Recipient not found');return}
+  const receiver={id:snap.docs[0].id,...snap.docs[0].data()};
+  if(receiver.id===currentUser.id){showAlert('tr-err','Cannot transfer to yourself');return}
+  if(receiver.blocked){showAlert('tr-err','Recipient account is suspended');return}
+  const fee=amount*(settings.transferFee||1)/100, total=amount+fee;
+  if((currentUser.balance||0)<total){showAlert('tr-err',`Need ${sym()}${total.toFixed(2)} (incl. fee)`);return}
+  const dateStr=new Date().toISOString().slice(0,10);
+  try {
+    await runTransaction(db,async(tx)=>{
+      const sRef=doc(db,'users',currentUser.id), rRef=doc(db,'users',receiver.id);
+      const sSnap=await tx.get(sRef);
+      if(!sSnap.exists()||(sSnap.data().balance||0)<total) throw new Error('Insufficient balance');
+      tx.update(sRef,{balance:increment(-total)});
+      tx.update(rRef,{balance:increment(amount)});
+    });
+  } catch(e){ showAlert('tr-err',e.message==='Insufficient balance'?'Insufficient balance':'Transfer failed.'); return; }
+  await addDoc(collection(db,'transactions'),{userId:currentUser.id,type:'transfer',amount:total,status:'completed',note:`→ ${sanitize(receiver.name)}${note?' ('+sanitize(note)+')':''}`,dateStr,createdAt:serverTimestamp()});
+  await addDoc(collection(db,'transactions'),{userId:receiver.id,type:'transfer',amount,status:'completed',note:`← ${sanitize(currentUser.name)}${note?' ('+sanitize(note)+')':''}`,dateStr,createdAt:serverTimestamp()});
+  await addNotification(receiver.id,'Fund Received',`${sym()}${amount} from ${sanitize(currentUser.name)}.`,'completed');
+  showAlert('tr-ok',`✅ Transferred ${sym()}${amount} to ${sanitize(receiver.name)}.`);
+  const uSnap=await getDoc(doc(db,'users',currentUser.id));
+  if(uSnap.exists()) currentUser={id:currentUser.id,...uSnap.data()};
+  loadTransferHistory();
+};
+
+async function loadTransferHistory(){
+  if(!currentUser) return;
+  const q=query(collection(db,'transactions'),where('userId','==',currentUser.id),where('type','==','transfer'),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  document.getElementById('tr-history').innerHTML=snap.docs.length?snap.docs.map(d=>txnHTML({id:d.id,...d.data()})).join(''):'<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No transfers yet</div></div>';
+}
+
+// ════════════════════════════════════════════
+// HISTORY
+// ════════════════════════════════════════════
+window.filterHist=(filter,btn)=>{
+  document.querySelectorAll('#hist-pills .pill').forEach(p=>p.classList.remove('on'));
+  btn.classList.add('on');
+  loadHistory(filter);
+};
+async function loadHistory(filter){
+  if(!currentUser) return;
+  const q=query(collection(db,'transactions'),where('userId','==',currentUser.id),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  let txns=snap.docs.map(d=>({id:d.id,...d.data()}));
+  if(filter!=='all') txns=txns.filter(t=>t.type===filter);
+  document.getElementById('hist-list').innerHTML=txns.length?txns.map(t=>txnHTML(t)).join(''):'<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No transactions found</div></div>';
+}
+
+// ════════════════════════════════════════════
+// REFERRAL
+// ════════════════════════════════════════════
+async function loadReferral(){
+  if(!currentUser) return;
+  const refLink=`${window.location.origin}${window.location.pathname}?ref=${currentUser.refCode}`;
+  document.getElementById('ref-link-box').textContent=refLink;
+  const lvls=[settings.refL1||5,settings.refL2||3,settings.refL3||2,settings.refL4||1,settings.refL5||0.5];
+  document.getElementById('ref-levels-display').innerHTML=lvls.map((pct,i)=>`
+    <div class="ref-level"><div class="ref-level-num">L${i+1}</div><div class="ref-level-pct">${pct}%</div></div>`).join('');
+  const lMins=[0,settings.level2Min||10,settings.level3Min||50,settings.level4Min||100,settings.level5Min||200];
+  const lBonuses=[settings.levelProfitBonus1||0,settings.levelProfitBonus2||0.5,settings.levelProfitBonus3||1,settings.levelProfitBonus4||1.5,settings.levelProfitBonus5||2];
+  document.getElementById('level-info-display').innerHTML=[1,2,3,4,5].map(l=>`
+    <div style="display:flex;justify-content:space-between;align-items:center;padding:7px 0;border-bottom:1px solid var(--border3);font-size:12px">
+      <div>${renderLevelBadge(l)}</div>
+      <div style="color:var(--txt3)">${l===1?'0':lMins[l-1]}+ refers</div>
+      <div style="color:var(--green);font-weight:600">+${lBonuses[l-1]}% bonus</div>
+    </div>`).join('');
+  const q=query(collection(db,'users'),where('refBy','==',currentUser.refCode||'--'));
+  const snap=await getDocs(q);
+  const team=snap.docs.map(d=>({id:d.id,...d.data()}));
+  document.getElementById('ref-team-count').textContent=team.length;
+  const cont=document.getElementById('ref-team');
+  if(!team.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">🤝</div><div class="empty-text">No referrals yet. Share your link!</div></div>';return}
+  cont.innerHTML=team.map(u=>`
+    <div style="display:flex;align-items:center;justify-content:space-between;padding:12px 0;border-bottom:1px solid var(--border3)">
+      <div>
+        <div style="font-size:14px;font-weight:600">${sanitize(u.name)}</div>
+        <div style="font-size:11px;color:var(--txt3)">${sanitize(u.email)} · Joined ${u.joined||'—'}</div>
+      </div>
+      <span class="badge badge-${u.blocked?'blocked':'active'}">${u.blocked?'Blocked':'Active'}</span>
+    </div>`).join('');
+}
+
+window.copyRef=()=>{
+  const text=`${window.location.origin}${window.location.pathname}?ref=${currentUser.refCode}`;
+  navigator.clipboard?.writeText(text).then(()=>showToast('✅ Link copied!'));
+};
+window.shareRef=()=>{
+  const text=`Join NOVAFUNDX and earn daily profits! ${window.location.origin}${window.location.pathname}?ref=${currentUser.refCode}`;
+  if(navigator.share) navigator.share({text}); else window.copyRef();
+};
+
+// ════════════════════════════════════════════
+// PROFILE
+// ════════════════════════════════════════════
+function loadProfile(){
+  if(!currentUser) return;
+  const u=currentUser, s=sym(), level=getUserLevel(u.directRefers);
+  document.getElementById('p-name').textContent=sanitize(u.name);
+  document.getElementById('p-id').textContent=u.id;
+  document.getElementById('p-email').textContent=sanitize(u.email||'—');
+  const verified = auth.currentUser?.emailVerified;
+  document.getElementById('p-verified').innerHTML = verified
+    ? '<span class="badge badge-approved">✅ Verified</span>'
+    : '<span class="badge badge-pending">⏳ Not verified</span> <button class="btn btn-xs btn-outline" style="margin-left:6px" onclick="resendVerification()">Resend</button>';
+  document.getElementById('p-refcode').textContent=u.refCode||'—';
+  document.getElementById('p-kyc').innerHTML=`<span class="badge badge-${u.kyc||'pending'}">${u.kyc==='approved'?'✅ Approved':u.kyc==='pending'?'⏳ Pending':'❌ Rejected'}</span>`;
+  document.getElementById('p-joined').textContent=u.joined||'—';
+  document.getElementById('p-level-badge').innerHTML=renderLevelBadge(level);
+  document.getElementById('p-refers').textContent=u.directRefers||0;
+  document.getElementById('p-ref-earned').textContent=s+(u.refEarning||0).toFixed(2);
+}
+
+// ════════════════════════════════════════════
+// KYC
+// ════════════════════════════════════════════
+window.submitKYC=async()=>{
+  const nid=document.getElementById('kyc-nid').value.trim();
+  clearAlerts('kyc-err','kyc-ok');
+  if(!nid){showAlert('kyc-err','Enter ID number');return}
+  if(currentUser.kyc==='approved'){showAlert('kyc-err','Already approved');return}
+  await addDoc(collection(db,'kyc_requests'),{
+    userId:currentUser.id, userName:sanitize(currentUser.name),
+    nid:sanitize(nid),
+    front:sanitize(document.getElementById('kyc-front').value),
+    back:sanitize(document.getElementById('kyc-back').value),
+    selfie:sanitize(document.getElementById('kyc-selfie').value),
+    status:'pending', createdAt:serverTimestamp()
+  });
+  await updateDoc(doc(db,'users',currentUser.id),{kyc:'pending'});
+  showAlert('kyc-ok','✅ KYC submitted!');
+};
+
+// ════════════════════════════════════════════
+// CHANGE PIN
+// ════════════════════════════════════════════
+window.changePin=async()=>{
+  const old=document.getElementById('cp-old').value;
+  const nw=document.getElementById('cp-new').value;
+  const conf=document.getElementById('cp-conf').value;
+  clearAlerts('cp-err','cp-ok');
+  if(!old||!nw||!conf){showAlert('cp-err','Fill all fields');return}
+  const hashedOld=await hashPin(old);
+  if(hashedOld!==currentUser.pin){showAlert('cp-err','Current PIN is wrong');return}
+  if(nw.length!==4||!/^\d{4}$/.test(nw)){showAlert('cp-err','PIN must be 4 digits');return}
+  if(nw!==conf){showAlert('cp-err','PINs do not match');return}
+  const hashedNew=await hashPin(nw);
+  await updateDoc(doc(db,'users',currentUser.id),{pin:hashedNew});
+  currentUser.pin=hashedNew;
+  showAlert('cp-ok','✅ PIN updated!');
+};
+
+// ════════════════════════════════════════════
+// SUPPORT CHAT
+// ════════════════════════════════════════════
+async function loadChat(){
+  if(!currentUser) return;
+  const q=query(collection(db,'support_msgs'),where('userId','==',currentUser.id),orderBy('createdAt','asc'));
+  const snap=await getDocs(q);
+  const msgs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const box=document.getElementById('chat-box');
+  if(!msgs.length){box.innerHTML='<div class="empty-state"><div class="empty-icon">💬</div><div class="empty-text">Send a message — we\'re here!</div></div>';return}
+  box.innerHTML=msgs.map(m=>`
+    <div class="chat-msg ${sanitize(m.from)}">
+      <div class="who">${m.from==='user'?'You':m.from==='admin'?'Support':'🤖 AI'} · ${fmtDate(m.createdAt)}</div>
+      <div class="text">${sanitize(m.text)}</div>
+    </div>`).join('');
+  box.scrollTop=box.scrollHeight;
+}
+
+window.sendChat=async()=>{
+  const inp=document.getElementById('chat-inp');
+  const text=inp.value.trim();
+  if(!text) return;
+  if(text.length>500){showToast('Message too long');return}
+  if(!checkRateLimit('chat_'+currentUser.id,5,60*1000)){showToast('Slow down!');return}
+  inp.value='';
+  await addDoc(collection(db,'support_msgs'),{userId:currentUser.id,from:'user',text:sanitize(text),read:false,createdAt:serverTimestamp()});
+  loadChat();
+};
+
+// ════════════════════════════════════════════
+// NOTIFICATIONS
+// ════════════════════════════════════════════
+async function loadNotifications(){
+  if(!currentUser) return;
+  const q=query(collection(db,'notifications'),where('userId','==',currentUser.id),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  const notifs=snap.docs.map(d=>({id:d.id,...d.data()}));
+  const cont=document.getElementById('notif-list');
+  if(!notifs.length){cont.innerHTML='<div class="empty-state"><div class="empty-icon">🔔</div><div class="empty-text">No notifications yet</div></div>';return}
+  cont.innerHTML=notifs.map(n=>`
+    <div class="notif-item ${n.read?'':'unread'}">
+      <div style="font-size:14px;font-weight:600;margin-bottom:4px">${sanitize(n.title)}</div>
+      <div style="font-size:13px;color:var(--txt2);line-height:1.5">${sanitize(n.body)}</div>
+      <div style="font-size:11px;color:var(--txt3);margin-top:6px">${fmtDate(n.createdAt)}</div>
+    </div>`).join('');
+  snap.docs.forEach(d=>updateDoc(d.ref,{read:true}).catch(()=>{}));
+  document.getElementById('notif-dot').style.display='none';
+}
+
+async function addNotification(userId,title,body,type){
+  await addDoc(collection(db,'notifications'),{userId,title,body,type,read:false,createdAt:serverTimestamp()});
+}
+
+async function checkNotifDot(){
+  if(!currentUser) return;
+  try {
+    const q=query(collection(db,'notifications'),where('userId','==',currentUser.id),where('read','==',false),limit(1));
+    const snap=await getDocs(q);
+    document.getElementById('notif-dot').style.display=snap.size>0?'block':'none';
+  } catch(e){}
+}
+
+// ════════════════════════════════════════════
+// TXN HTML
+// ════════════════════════════════════════════
+function txnHTML(t){
+  const icons={deposit:'💳',withdraw:'💸',profit:'💰',referral:'🤝',transfer:'🔄',invest:'📊',manual:'✍️'};
+  const bgColors={deposit:'rgba(22,163,74,.08)',withdraw:'rgba(220,38,38,.08)',profit:'rgba(196,154,42,.08)',referral:'rgba(124,58,237,.08)',transfer:'rgba(37,99,235,.08)',invest:'rgba(124,58,237,.08)',manual:'rgba(217,119,6,.08)'};
+  const amtColors={deposit:'var(--green)',withdraw:'var(--red)',profit:'var(--gold)',referral:'var(--purple)',transfer:'var(--blue)',invest:'var(--purple)',manual:'var(--orange)'};
+  const typeNames={deposit:'Deposit',withdraw:'Withdrawal',profit:'Profit',referral:'Referral Bonus',transfer:'Transfer',invest:'Investment',manual:'Manual Credit'};
+  const isCredit=['deposit','profit','referral','manual'].includes(t.type);
+  const s=sym();
+  return `<div class="txn-item">
+    <div class="txn-icon" style="background:${bgColors[t.type]||'var(--bg3)'}">${icons[t.type]||'💱'}</div>
+    <div class="txn-body">
+      <div class="txn-type">${typeNames[t.type]||sanitize(t.type)}</div>
+      <div class="txn-meta">${fmtDate(t.createdAt)} <span class="badge badge-${sanitize(t.status||'')}" style="font-size:10px;padding:2px 6px">${sanitize(t.status||'')}</span></div>
+      ${t.note?`<div style="font-size:11px;color:var(--txt3);margin-top:1px">${sanitize(t.note)}</div>`:''}
+    </div>
+    <div class="txn-amt" style="color:${amtColors[t.type]||'var(--txt)'}">
+      ${isCredit?'+':'-'}${s}${(t.amount||0).toFixed(2)}
+    </div>
+  </div>`;
+}
+
+async function loadRecentTxns(){
+  if(!currentUser) return;
+  const q=query(collection(db,'transactions'),where('userId','==',currentUser.id),orderBy('createdAt','desc'));
+  const snap=await getDocs(q);
+  const txns=snap.docs.slice(0,5).map(d=>({id:d.id,...d.data()}));
+  document.getElementById('d-recent-txns').innerHTML=txns.length?txns.map(t=>txnHTML(t)).join(''):'<div class="empty-state"><div class="empty-icon">📭</div><div class="empty-text">No transactions yet</div></div>';
+}
+
+// ════════════════════════════════════════════
+// SOCIAL
+// ════════════════════════════════════════════
+window.openSocial=(e,type)=>{
+  e.preventDefault();
+  const urls={telegram:settings.telegram,whatsapp:settings.whatsapp,facebook:settings.facebook};
+  const url=urls[type];
+  if(url&&url.startsWith('http')) window.open(url,'_blank');
+  else showToast('Link not configured yet');
+};
+
+// ════════════════════════════════════════════
+// REFERRAL URL PARAM
+// ════════════════════════════════════════════
+function checkRefFromURL(){
+  const params=new URLSearchParams(window.location.search);
+  const refParam=params.get('ref');
+  if(refParam&&/^REF-[A-Z0-9]{6}$/.test(refParam.toUpperCase())){
+    const inp=document.getElementById('r-ref');
+    if(inp) inp.value=refParam.toUpperCase();
+    authMode('register');
+  }
+}
+
+// ════════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════════
+(async()=>{
+  await loadSettings();
+  checkRefFromURL();
+  setInterval(()=>{ if(currentUser) checkNotifDot(); },30000);
+  // Picks up any "processing" investments whose profit window already
+  // elapsed (e.g. tab was closed). Runs once auth state resolves.
+  const waitForUser=setInterval(()=>{
+    if(currentUser){ clearInterval(waitForUser); checkPendingInvestments(); }
+  },1000);
+})();
+</script>
+</body>
+</html>
